@@ -6,7 +6,7 @@
 //
 //   node resources.mjs <command> [args] [--root <project>] [--now <ISO time>]
 //
-//   claim <n> [--thread <id>]              claim ticket n (refused when already claimed)
+//   claim <n> [--thread <id>] [--trunk-fix] claim ticket n (refused when already claimed, and at Max tickets unless --trunk-fix)
 //   unclaim <n> [--state <state>]          release the claim and every resource of n
 //   ticket get <n> | ticket list           read records (`get` adds the ticket's holdings); `list` counts toward Max tickets
 //   ticket set <n> --json '<patch>'        merge fields into n's record (`state` moves `due`)
@@ -36,7 +36,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const STATES = ["running", "parked", "waiting", "held", "closed_unmerged"];
-export const ACTIVE_STATES = ["running", "parked", "waiting"];
+// Claims in these states count toward Max tickets: a held ticket still has a plan, a branch or a pull request in flight.
+export const ACTIVE_STATES = ["running", "parked", "waiting", "held"];
 const NOTICE_MS = 5 * 60_000;
 const LOCK_STALE_MS = 30_000;
 
@@ -282,12 +283,17 @@ export function setTicket(c, n, patch) {
   });
 }
 
-export function claim(c, n, { thread = null } = {}) {
+export function claim(c, n, { thread = null, trunkFix = false } = {}) {
   return withLock(c, () => {
     // Recheck under the lock: a dispatcher may have read `running` before `pause`.
     if (getStatus(c).status === "paused") throw new Refused("factory is paused: claim no ticket");
     const rec = readTicket(c, ticketId(n));
     if (rec.claimed) return { claimed: false, record: rec };
+    // The limit is checked here, under the lock, not left to the dispatcher's count.
+    const active = countActive(allTickets(c));
+    if (!trunkFix && active >= c.cfg.maxTickets) {
+      throw new Refused(`at Max tickets (${active} of ${c.cfg.maxTickets} claimed tickets running, parked, waiting or held): claim no ticket`);
+    }
     const fresh = applyPatch(c, { ...blankTicket(ticketId(n)), acked: [] }, { state: "running" });
     Object.assign(fresh, { claimed: true, claimedAt: iso(c.now), thread });
     writeTicket(c, fresh);
@@ -306,10 +312,11 @@ export function unclaim(c, n, { state } = {}) {
   });
 }
 
+const countActive = (list) => list.filter((t) => t.claimed && ACTIVE_STATES.includes(t.state)).length;
+
 export function tickets(c) {
   const list = allTickets(c);
-  const active = list.filter((t) => t.claimed && ACTIVE_STATES.includes(t.state)).length;
-  return { tickets: list, active, maxTickets: c.cfg.maxTickets };
+  return { tickets: list, active: countActive(list), maxTickets: c.cfg.maxTickets };
 }
 
 export function ack(c, n, ids) {
@@ -716,7 +723,7 @@ export function lessonsDone(c, files) {
 // ---------- CLI ----------
 
 // Every option takes a value, except the flags named here.
-export function parseArgs(argv, flags = ["check", "reclaim"]) {
+export function parseArgs(argv, flags = ["check", "reclaim", "trunk-fix"]) {
   const pos = [];
   const opts = {};
   for (let i = 0; i < argv.length; i++) {
@@ -745,7 +752,7 @@ export function run(argv) {
   const [cmd, a, b, ...rest] = pos;
   switch (cmd) {
     case "claim":
-      return claim(c, a, { thread: opts.thread ?? null });
+      return claim(c, a, { thread: opts.thread ?? null, trunkFix: !!opts["trunk-fix"] });
     case "unclaim":
       return unclaim(c, a, { state: opts.state });
     case "ticket":

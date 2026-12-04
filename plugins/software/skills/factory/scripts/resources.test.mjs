@@ -12,7 +12,8 @@ const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "resource
 const T0 = "2026-11-27T10:00:00.000Z";
 const at = (min) => new Date(Date.parse(T0) + min * 60_000).toISOString();
 
-function project({ maxWorkers = 3, maxTickets, scarce = "none", wake = "15 minutes" } = {}) {
+// Max tickets defaults to 9 here so tests about other limits can claim freely; pass null to omit the line.
+function project({ maxWorkers = 3, maxTickets = 9, scarce = "none", wake = "15 minutes" } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "factory-res-"));
   const memory = path.join(root, "memory");
   fs.mkdirSync(path.join(root, "docs", "agents"), { recursive: true });
@@ -50,7 +51,7 @@ function cli(root, args, min = 0) {
 // ---------- settings ----------
 
 test("settings: Max tickets defaults to Max workers, scarce resources and wake timeout parse", () => {
-  const c = ctx(project({ maxWorkers: 2, scarce: "port-4317: 1, held by reviewer; sim: 2, held by worker" }));
+  const c = ctx(project({ maxWorkers: 2, maxTickets: null, scarce: "port-4317: 1, held by reviewer; sim: 2, held by worker" }));
   assert.equal(c.cfg.maxWorkers, 2);
   assert.equal(c.cfg.maxTickets, 2);
   assert.deepEqual(c.cfg.capacity, { slot: 2, "port-4317": 1, sim: 2, merge: 1 });
@@ -554,17 +555,38 @@ test("ack and lessons: acknowledged ids accumulate, and ingested results are not
   assert.deepEqual(r.lessonsPending(ctx(root)).pending, ["3-build-1.json"]);
 });
 
-test("tickets counts only running, parked and waiting claims toward Max tickets", () => {
-  const root = project({ maxWorkers: 2 });
+test("tickets counts running, parked, waiting and held claims toward Max tickets", () => {
+  const root = project({ maxWorkers: 2, maxTickets: 9 });
   for (const n of [1, 2, 3, 4, 5]) r.claim(ctx(root), n);
   r.setTicket(ctx(root), 2, { state: "held" });
   r.setTicket(ctx(root), 3, { state: "waiting", waitingOn: ["trunk"] });
   r.setTicket(ctx(root), 4, { state: "parked" });
   r.unclaim(ctx(root), 5, { state: "closed_unmerged" });
   const t = r.tickets(ctx(root));
-  assert.equal(t.active, 3);
-  assert.equal(t.maxTickets, 2);
+  assert.equal(t.active, 4);
+  assert.equal(t.maxTickets, 9);
   assert.equal(t.tickets.length, 5);
+});
+
+test("claim: refused at Max tickets, held claims included; a closed claim frees a place; --trunk-fix claims anyway", async () => {
+  const root = project({ maxTickets: 2 });
+  assert.equal(r.claim(ctx(root), 1).claimed, true);
+  assert.equal(r.claim(ctx(root), 2).claimed, true);
+  r.setTicket(ctx(root), 2, { state: "held" });
+  assert.throws(() => r.claim(ctx(root), 3), /Max tickets/);
+  assert.equal(r.getTicket(ctx(root), 3).claimed, false);
+  // A claim already held is reported as before, not refused for the limit.
+  assert.equal(r.claim(ctx(root), 1).claimed, false);
+  assert.equal(r.claim(ctx(root), 4, { trunkFix: true }).claimed, true);
+  const cliRefused = await cli(root, ["claim", "5"]);
+  assert.equal(cliRefused.code, 2);
+  assert.match(cliRefused.err, /Max tickets/);
+  const cliFix = await cli(root, ["claim", "6", "--trunk-fix"]);
+  assert.equal(cliFix.json.claimed, true);
+  r.unclaim(ctx(root), 1, { state: "closed_unmerged" });
+  r.unclaim(ctx(root), 4);
+  r.unclaim(ctx(root), 6);
+  assert.equal(r.claim(ctx(root), 7).claimed, true);
 });
 
 test("a lock left by a dead process is broken", () => {

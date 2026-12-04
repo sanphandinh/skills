@@ -63,11 +63,11 @@ Trunk's state comes from the `Trunk checks` on trunk's head commit (`gh api repo
 
 The **frontier** of an approved spec (one carrying the agent-ready label from `triage-labels.md`) is every open ticket whose blockers are all closed, that carries no `ready-for-human`, `needs-*` or `wontfix`, and that is not claimed. Standalone agent-ready tickets with the same conditions join it.
 
-- **Limits.** `res ticket list` gives `active` (claimed tickets `running`, `parked` or `waiting`; `held` ones do not count) and `maxTickets`. Claim while `active` is below `Max tickets`. The trunk-fix ticket is claimed whatever `active` is, so it always starts.
+- **Limits.** `res ticket list` gives `active` (claimed tickets `running`, `parked`, `waiting` or `held`) and `maxTickets`. Claim while `active` is below `Max tickets`; `res claim` refuses past it. The trunk-fix ticket is claimed whatever `active` is (`res claim <n> --trunk-fix`), so it always starts.
 - **Order.** Fix tickets first, then specs by priority (`priority:p1`, then `p2`, then `p3`; no label is `p2`; older first on a tie), then standalone tickets.
 - **A claim**, for one ticket:
   1. The `coordinator` route has a candidate that can run (COORDINATOR.md, **Routing**, lines 1–3). None: claim nothing this run, and say so in the journal.
-  2. `res claim <n> --thread pending:<n>-<time>` (the claim token). Refused because the factory is paused: claim nothing more this run. Refused otherwise: someone else has it; take the next ticket.
+  2. `res claim <n> --thread pending:<n>-<time>` (the claim token). Refused because the factory is paused or `Max tickets` is reached: claim nothing more this run. Refused otherwise: someone else has it; take the next ticket.
   3. Launch its coordinator (below), with the token in its first message.
   4. `res ticket set <n> --json '{"thread":"<id>","worktree":"<path>","branch":"<branch>","pr":<its open pull request, or null>}'`.
   5. Post a comment on the ticket headed `## Factory claim`, linking the coordinator's session. It is history: nothing removes it.
