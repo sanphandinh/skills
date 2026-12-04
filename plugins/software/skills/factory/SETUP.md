@@ -64,6 +64,7 @@ Fill the template and show it to the user before writing:
 - **Required checks**: the CI checks a pull request must pass, by name. Read them from the latest merged pull request (`gh pr checks <number>`) or the job names in the CI configuration, and confirm them with the user; `none` when pull requests get no CI.
 - **Trunk checks**: the CI checks whose failure on trunk stops merging, by name. Read them from trunk's latest commits (`gh api repos/<owner>/<repo>/commits/<sha>/check-runs`); usually the same as the required checks, but some CI runs only on trunk (an archive or deploy build). `none` when trunk gets no CI.
 - **Scarce resources**: ask whether checking a change needs something only some workers can use at once (a simulator, a device, a GPU, a port). Write each as `<resource>: <how many at once>, held by <roles>`, separated by `;`, or `none`. For each one, `docs/agents/verify.md` must say how to bring it to a clean state and how to stop a command left hanging on it (a stuck runner, a leftover process); a verifier follows both. When it does not, show the user what is missing and suggest adding it with the `setup-verification` skill before the first run.
+- **Split**: `auto` lets a coordinator split a ticket its plan finds too large (the `plan-ticket` playbook's size rule) into new tickets of the same spec and go on, with no hold; `ask` holds the ticket with the split as a question. Default `auto`: a split changes how the work is cut, not what the spec delivers.
 - **Reset keeps**: the untracked paths the reset gate keeps, comma-separated, because rebuilding them is slow or they are a person's (`node_modules`, `.env`); `none` to keep nothing. Read the setup script of the workspace (the reference says where) for what it installs.
 - **Memory**: a folder outside the repository; default `~/.local/share/factory/<repository name>`.
 
@@ -79,6 +80,7 @@ Max tickets: 3
 Scarce resources: none
 Fix rounds: 2
 Conflict rounds: 3
+Split: auto
 Required checks: test
 Trunk checks: test
 Wake timeout: 15 minutes

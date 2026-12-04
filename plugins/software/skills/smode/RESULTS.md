@@ -22,6 +22,7 @@ From the `plan-ticket` playbook.
 - `door`: `one-way` or `two-way`.
 - `files_to_change`: the paths the plan changes.
 - `files_not_to_touch`: the paths the plan leaves alone.
+- `split`: the smaller tickets the plan's **Split** proposes, in build order, each an object with `title`, `what_to_build`, `acceptance_criteria` (each criterion with its `Verify:` line) and `blocked_by` (the indexes in this list of the parts that gate it); empty when the ticket fits. The first part is this ticket, narrowed.
 
 ## build
 

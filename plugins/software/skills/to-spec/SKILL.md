@@ -16,7 +16,9 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `spec` label and the `ready-for-agent` triage label - no need for additional triage. The `spec` label is what the factory reads to treat the issue as a spec; without it its tickets are treated as standalone tickets.
+3. Gather every decision already made: in this conversation, and in the tickets and comments the work came from (a wayfinder map's decision tickets, answers to earlier briefs). When two disagree, the later answer wins; write only it. Each goes into **Product Decisions** or **Implementation Decisions** in full, never as a bare link, so `to-tickets` can copy it into the tickets that need it.
+
+4. Write the spec using the template below, then publish it to the project issue tracker. Apply the `spec` label and the `ready-for-agent` triage label - no need for additional triage. The `spec` label is what the factory reads to treat the issue as a spec; without it its tickets are treated as standalone tickets.
 
 <spec-template>
 
@@ -39,6 +41,10 @@ A LONG, numbered list of user stories. Each user story should be in the format o
 </user-story-example>
 
 This list of user stories should be extremely extensive and cover all aspects of the feature.
+
+## Product Decisions
+
+Every decision about what users see and get: behaviour, wording, scope, which behaviour wins in a conflict, each with a link to where it was settled.
 
 ## Implementation Decisions
 

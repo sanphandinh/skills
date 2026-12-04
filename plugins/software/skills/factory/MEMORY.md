@@ -9,7 +9,7 @@ Many sessions write here at once: one dispatcher at a time, and one coordinator 
 | Path | What it holds | Written by |
 |---|---|---|
 | `index.md` | the identifiers the manager's reference asks to keep, the date of the last lint, one line per wiki page | the dispatcher (setup writes it first) |
-| `journal.md` | one line per dispatcher run, newest last: `<time> \| claimed: … \| woke: … \| revived: … \| merged: … \| waiting on people: …` | the dispatcher |
+| `journal.md` | one line per dispatcher run, newest last: `<time> \| claimed: … \| woke: … \| revived: … \| merged: … \| waiting on people: …` | the dispatcher, only through `resources.mjs journal` |
 | `wiki/<topic>.md` | lessons by topic (the build, the tests, CI, the verification environment, one area of the code) | the dispatcher |
 | `tickets/<n>.md` | the ticket's story for a person to read back: one dated line per step, event and decision | the ticket's coordinator |
 | `results/` | every worker's result, `<n>-<step>-<round>.json`, and a coordinator's own lessons, `<n>-coordinator-<k>.json`; a file is never changed after it is written | the worker, or the coordinator |
@@ -67,7 +67,7 @@ A lesson is a fact a later worker or ticket would want, written as one dated ent
 - 2026-11-01: `npm test` needs Node 20 or newer; Node 18 fails on the test runner flags. Source: https://github.com/<owner>/<repo>/pull/12
 ```
 
-- **Ingest** (the dispatcher): `lessons pending` lists the results not yet read; add each one's `lessons` to the right page, starting a page and listing it in the index when none fits, merge a lesson into an entry that already says the same thing, then `lessons done <files>`. A coordinator that saw a lesson itself (a trap, a flaky check, a person's answer that applies beyond one ticket) writes it as a new result file, `<n>-coordinator-<k>.json` with a `lessons` list, for the next ingest.
+- **Ingest** (the dispatcher): `lessons pending` gives the next few results that carry lessons, with their lessons (results without any are marked read on the way; `remaining` counts the rest, for later runs); add each one's `lessons` to the right page, starting a page and listing it in the index when none fits, merge a lesson into an entry that already says the same thing, then `lessons done <files>`. A coordinator that saw a lesson itself (a trap, a flaky check, a person's answer that applies beyond one ticket) writes it as a new result file, `<n>-coordinator-<k>.json` with a `lessons` list, for the next ingest.
 - **Use** (the coordinator): before a work order, read the index and the pages that touch the ticket's area, and put the lessons that apply into the work order.
 - **Check before trusting**: before relying on an entry about the code, open its source and confirm it still holds. When it no longer does, the dispatcher appends a dated correction with the new source and marks the old entry `(superseded <date>)`; keep the old entry.
 - **Lint** (the dispatcher): on a run with nothing else to do, when the last lint in the index is at least seven days old: merge duplicates, mark entries whose source is gone, keep each page to what a worker can read in a minute, and update the lint date in the index.

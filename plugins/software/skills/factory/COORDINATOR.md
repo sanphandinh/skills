@@ -63,7 +63,12 @@ When a worker reports, drop it from `tasks`, `res release <n> slot --count 1`, a
 
 ### Plan
 
-A `plan` worker (**Starting a worker**). On `done`, post the result's `plan` on the ticket as a comment headed `## Factory plan`, with the result's `door` and `files_to_change`. A plan whose result's `questions` is not empty goes on **hold** with them, before any code, unless a red trunk is their only cause (**Worker questions**). The **Ticket chain** (step 11) then takes it to **Collisions**.
+A `plan` worker (**Starting a worker**). On `done`, post the result's `plan` on the ticket as a comment headed `## Factory plan`, with the result's `door` and `files_to_change`. Then, in this order:
+
+1. **Split.** The result's `split` is not empty: with `Split: auto` in `docs/agents/factory.md` (also when the line is missing), split the ticket yourself, before any question. File every part after the first as a new ticket the way `docs/agents/issue-tracker.md` says: a sub-issue of the same spec (standalone when the ticket is), with the agent-ready label, the part's `what_to_build` and acceptance criteria, this ticket's **Decisions** section copied, and a link back to this ticket; give each the blocking edges the part names (part 1 is this ticket) and every blocker this ticket has, and make every ticket this one blocks also blocked by each new part. Narrow this ticket's body to the first part, and add a `## Not in this ticket` line per new ticket (`<what> → #<n>`). Post `## Factory split` on the ticket listing the new tickets and the size rule they answer (the `plan-ticket` playbook's **Split**), then `res ticket set <n> --json '{"planCleared":false}'` and start a fresh `plan` worker for the narrowed ticket; the old plan's `questions` are not asked. With `Split: ask`, the split is one more question for the hold below.
+2. **Questions.** A plan whose result's `questions` is not empty goes on **hold** with them, before any code, unless a red trunk is their only cause (**Worker questions**).
+
+The **Ticket chain** (step 11) then takes it to **Collisions**.
 
 ### Collisions
 
