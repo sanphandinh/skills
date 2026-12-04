@@ -60,7 +60,7 @@ Fill the template and show it to the user before writing:
 
 - **Trunk**: the branch pull requests merge into.
 - **Max workers**: workers running at once, across all tickets (the `slot`s).
-- **Max tickets**: tickets in progress at once (running, parked or waiting; held ones do not count); default the value of `Max workers`.
+- **Max tickets**: tickets in progress at once (running, parked, waiting or held: a held ticket still has a plan or a pull request in flight); default the value of `Max workers`.
 - **Required checks**: the CI checks a pull request must pass, by name. Read them from the latest merged pull request (`gh pr checks <number>`) or the job names in the CI configuration, and confirm them with the user; `none` when pull requests get no CI.
 - **Trunk checks**: the CI checks whose failure on trunk stops merging, by name. Read them from trunk's latest commits (`gh api repos/<owner>/<repo>/commits/<sha>/check-runs`); usually the same as the required checks, but some CI runs only on trunk (an archive or deploy build). `none` when trunk gets no CI.
 - **Scarce resources**: ask whether checking a change needs something only some workers can use at once (a simulator, a device, a GPU, a port). Write each as `<resource>: <how many at once>, held by <roles>`, separated by `;`, or `none`. For each one, `docs/agents/verify.md` must say how to bring it to a clean state and how to stop a command left hanging on it (a stuck runner, a leftover process); a verifier follows both. When it does not, show the user what is missing and suggest adding it with the `setup-verification` skill before the first run.
