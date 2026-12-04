@@ -548,11 +548,31 @@ test("ack and lessons: acknowledged ids accumulate, and ingested results are not
   assert.deepEqual(r.getTicket(ctx(root), 3).acked, ["issue:1", "review:2", "inline:5"]);
   const results = path.join(r.open(root).memory, "results");
   fs.mkdirSync(results, { recursive: true });
-  fs.writeFileSync(path.join(results, "3-plan-1.json"), "{}");
-  fs.writeFileSync(path.join(results, "3-build-1.json"), "{}");
-  assert.deepEqual(r.lessonsPending(ctx(root)).pending, ["3-build-1.json", "3-plan-1.json"]);
-  r.lessonsDone(ctx(root), ["3-plan-1.json"]);
-  assert.deepEqual(r.lessonsPending(ctx(root)).pending, ["3-build-1.json"]);
+  const lesson = (k) => JSON.stringify({ lessons: [`lesson ${k}`] });
+  fs.writeFileSync(path.join(results, "3-plan-1.json"), lesson(1));
+  fs.writeFileSync(path.join(results, "3-build-1.json"), lesson(2));
+  fs.writeFileSync(path.join(results, "3-review-1.json"), JSON.stringify({ lessons: [] }));
+  fs.writeFileSync(path.join(results, "3-verify-1.json"), "not json");
+  fs.writeFileSync(path.join(results, "4-plan-1.json"), lesson(3));
+  assert.deepEqual(r.lessonsPending(ctx(root), { limit: 2 }), {
+    pending: [
+      { file: "3-build-1.json", lessons: ["lesson 2"] },
+      { file: "3-plan-1.json", lessons: ["lesson 1"] },
+    ],
+    remaining: 1,
+  });
+  r.lessonsDone(ctx(root), ["3-build-1.json", "3-plan-1.json"]);
+  // Results without lessons were marked on the way; only the rest is left.
+  assert.deepEqual(r.lessonsPending(ctx(root)), { pending: [{ file: "4-plan-1.json", lessons: ["lesson 3"] }], remaining: 0 });
+});
+
+test("journal: one line per run in the fixed format, stamped with the clock, cells kept to one line", () => {
+  const root = project();
+  r.journal(ctx(root), { claimed: "#5", woke: "#3 (due passed)", merged: "PR #9 | #4", waiting: "#6\nbrief" });
+  r.journal(r.open(root, { now: "2026-11-27T10:07:31Z" }), {});
+  const lines = fs.readFileSync(path.join(r.open(root).memory, "journal.md"), "utf8").trimEnd().split("\n");
+  assert.match(lines[0], /^\d{4}-\d\d-\d\dT\d\d:\d\dZ \| claimed: #5 \| woke: #3 \(due passed\) \| revived: none \| merged: PR #9 #4 \| waiting on people: #6 brief$/);
+  assert.equal(lines[1], "2026-11-27T10:07Z | claimed: none | woke: none | revived: none | merged: none | waiting on people: none");
 });
 
 test("tickets counts running, parked, waiting and held claims toward Max tickets", () => {

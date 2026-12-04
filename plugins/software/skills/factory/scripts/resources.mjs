@@ -25,7 +25,8 @@
 //   quota block <candidate> --until <ISO> --ticket <n> --step <step> --words <text>
 //   quota prune
 //   due [--check]                          what is due now, and the next time something will be
-//   lessons pending | lessons done <file>...
+//   lessons pending [--limit k] | lessons done <file>...   the next k results with lessons (default 5); results without any are marked done
+//   journal --claimed <t> --woke <t> --revived <t> --merged <t> --waiting <t>   append the run's journal line, stamped now
 //
 // The clock never reclaims anything: a holding past its time only makes the
 // dispatcher due, and only `reclaim` releases a dead holder's resources.
@@ -704,11 +705,29 @@ export function due(c) {
 
 const lessonsFile = (c) => p(c, "state", "lessons.json");
 
-export function lessonsPending(c) {
-  const done = new Set(readJson(lessonsFile(c), { ingested: [] }).ingested);
-  const dir = p(c, "results");
-  const all = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort() : [];
-  return { pending: all.filter((f) => !done.has(f)) };
+// The next `limit` results that carry lessons, with their lessons, oldest file
+// name first. Results without lessons (or unreadable) are recorded as ingested on
+// the way, so the dispatcher only ever reads lessons and a backlog drains in batches.
+export function lessonsPending(c, { limit = 5 } = {}) {
+  return withLock(c, () => {
+    const d = readJson(lessonsFile(c), { ingested: [] });
+    const done = new Set(d.ingested);
+    const dir = p(c, "results");
+    const all = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json") && !done.has(f)).sort() : [];
+    const pending = [];
+    let remaining = 0;
+    for (const f of all) {
+      const lessons = readJson(path.join(dir, f), {})?.lessons;
+      if (!Array.isArray(lessons) || !lessons.length) {
+        d.ingested.push(f);
+        continue;
+      }
+      if (pending.length < limit) pending.push({ file: f, lessons });
+      else remaining++;
+    }
+    writeJson(lessonsFile(c), d);
+    return { pending, remaining };
+  });
 }
 
 export function lessonsDone(c, files) {
@@ -718,6 +737,19 @@ export function lessonsDone(c, files) {
     writeJson(lessonsFile(c), d);
     return { ingested: d.ingested.length };
   });
+}
+
+// ---------- journal ----------
+
+const JOURNAL_KEYS = ["claimed", "woke", "revived", "merged", "waiting"];
+
+// One dispatcher run's line, stamped with the clock (never an estimated time).
+export function journal(c, fields) {
+  const cell = (k) => String(fields[k] ?? "").replace(/[\s|]+/g, " ").trim() || "none";
+  const line = `${minute(c.now)} | claimed: ${cell("claimed")} | woke: ${cell("woke")} | revived: ${cell("revived")} | merged: ${cell("merged")} | waiting on people: ${cell("waiting")}`;
+  fs.mkdirSync(c.memory, { recursive: true });
+  fs.appendFileSync(p(c, "journal.md"), line + "\n");
+  return { line };
 }
 
 // ---------- CLI ----------
@@ -801,8 +833,10 @@ export function run(argv) {
       if (opts.check) d.exitCode = d.due.length ? 0 : 1;
       return d;
     }
+    case "journal":
+      return journal(c, Object.fromEntries(JOURNAL_KEYS.map((k) => [k, opts[k]])));
     case "lessons":
-      if (a === "pending") return lessonsPending(c);
+      if (a === "pending") return lessonsPending(c, { limit: opts.limit === undefined ? 5 : Number(opts.limit) });
       if (a === "done") return lessonsDone(c, [b, ...rest].filter(Boolean));
       break;
   }
