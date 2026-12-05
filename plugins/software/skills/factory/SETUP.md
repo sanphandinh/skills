@@ -83,7 +83,7 @@ Conflict rounds: 3
 Split: auto
 Required checks: test
 Trunk checks: test
-Wake timeout: 15 minutes
+Wake timeout: 60 minutes
 Reset keeps: node_modules
 Memory: ~/.local/share/factory/<repository name>
 ```

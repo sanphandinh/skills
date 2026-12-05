@@ -30,6 +30,7 @@ The factory needs the operations below from an agent manager. Each file in `refe
 | close-workspace | workspace | the workspace is removed, after the push check below passed |
 | revive | a dead coordinator's ticket, its workspace (or, when that is gone, its branch) | a new coordinator session in that workspace, or in a new one on that branch |
 | schedule-wakes | interval, prompt | on each interval the manager starts a fresh session with the prompt (the **watcher**); cancelling the schedule stops it |
+| wake-now | none | the watcher runs once now, outside its interval, with the same prompt and checks; the interval goes on as before |
 | flag-human | session, one-line reason | the session shows as waiting for a person, on the desktop and on the phone; clearing it removes the mark and makes the session quiet again |
 | stop-worker | worker id, or the worker's session id from another session | the worker's session ends; whatever it pushed stays |
 

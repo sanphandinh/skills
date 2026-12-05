@@ -144,3 +144,40 @@ test("show and check refuse unknown commands and flags without values", () => {
   assert.equal(run(root, "list").code, 2);
   assert.equal(spawnSync(process.execPath, [SCRIPT, "show", "--root"], { encoding: "utf8" }).status, 2);
 });
+
+test("pick returns the first candidate of a role whose provider check passed and that no live quota block holds", () => {
+  const memory = fs.mkdtempSync(path.join(os.tmpdir(), "factory-memory-"));
+  fs.writeFileSync(
+    path.join(memory, "providers.md"),
+    [
+      "anthropic/claude-haiku-5-5 | asks: yes | files: tool | result: PASS 2026-11-15",
+      "google/gemini-3.8-flash via=antigravity | asks: no | files: tool | result: PASS 2026-11-15",
+      "google/gemini-4-hydrogen via=antigravity | asks: yes | files: tool | result: PASS 2026-11-15",
+      "xai/grok-4.7 via=cursor | asks: no | files: tool | result: FAIL 2026-11-15 (weekly usage)",
+    ].join("\n"),
+  );
+  fs.writeFileSync(path.join(memory, "quota.md"), "anthropic/claude-haiku-5-5 | blocked until 2026-11-18T12:00Z | since 2026-11-18T10:00Z | - dispatch | usage limit\n");
+  const root = project({ "docs/agents/roles.md": ROLES, "docs/agents/factory.md": `# Factory\n\nManager: t3\nMemory: ${memory}\n` });
+
+  const blocked = run(root, "pick", "scout", "--now", "2026-11-18T11:00:00Z");
+  assert.equal(blocked.code, 0);
+  assert.deepEqual(JSON.parse(blocked.out), {
+    role: "scout",
+    candidate: "google/gemini-3.8-flash effort=low via=antigravity",
+    id: "google/gemini-3.8-flash via=antigravity",
+    provider: "google",
+    model: "gemini-3.8-flash",
+    channel: "antigravity",
+    effort: "low",
+  });
+  assert.equal(JSON.parse(run(root, "pick", "scout", "--now", "2026-11-18T12:30:00Z").out).candidate, "anthropic/claude-haiku-5-5 effort=low");
+
+  // The first reviewer passed but is blocked; the second failed its provider check.
+  fs.appendFileSync(path.join(memory, "quota.md"), "google/gemini-4-hydrogen via=antigravity | blocked until 2026-11-19T00:00Z | since 2026-11-18T10:00Z | 01 review | usage limit\n");
+  const none = run(root, "pick", "reviewer", "--now", "2026-11-18T11:00:00Z");
+  assert.equal(none.code, 1);
+  assert.deepEqual(JSON.parse(none.out), { role: "reviewer", candidate: null });
+  // A role with no checked candidate, and a word that is not a role.
+  assert.equal(run(root, "pick", "thinker").code, 1);
+  assert.equal(run(root, "pick", "architect").code, 2);
+});
