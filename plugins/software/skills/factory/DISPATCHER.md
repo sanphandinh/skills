@@ -87,7 +87,7 @@ The first message: "Factory coordinator for `<owner>/<repo>`, ticket #<number> (
 
 The **watcher** is the scheduled session that decides whether a dispatcher runs (schedule-wakes; the reference gives its prompt and its check script). It reads only. It launches a dispatcher when the board's fingerprint differs from `<memory>/wake-fingerprint`, or when `res due --check` exits 0. It launches none while the session in the dispatcher lock is still running, or the lock is live with no session yet, or while `res status` is `paused` and no ticket has a live worker.
 
-The **fingerprint** covers the open issues and pull requests (number, `updatedAt`, labels, head commit) and the state of every `Trunk checks` check on trunk's head. A comment or a label change moves `updatedAt`, so it moves the fingerprint.
+The **fingerprint** covers what the dispatcher acts on: the open issues and pull requests (number, labels, and the comments, reviews and inline review comments people wrote, by the rules `comments.mjs` uses) and the state of every `Trunk checks` check on trunk's head. What the factory's own work moves on every round does not move it: `updatedAt`, a pull request's head, a comment starting `## Factory`. A coordinator whose ticket leaves its claim runs wake-now, so the watcher's interval (`Wake timeout`) bounds only what nothing in the factory announces: a person's label or comment, a new ticket, trunk's checks, a due.
 
 Whoever launches a dispatcher (the watcher, `once`, `resume`) holds its lock:
 

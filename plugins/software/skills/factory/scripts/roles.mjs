@@ -3,12 +3,16 @@
 //
 //   node roles.mjs check [--root <project>]
 //   node roles.mjs show  [--root <project>] [--channels <a,b>] [--now <ISO time>]
+//   node roles.mjs pick <role> [--root <project>] [--now <ISO time>]
 //
 // `check` reports format errors and exits 1 when there are any.
 // `show` prints every role's candidates in order with what the factory's memory
 // says about each (provider check, quota block, last use) when the project runs
 // the factory. `--channels` lists the channels the agent manager runs (its
 // reference in the factory skill says which); without it the "here" column is `?`.
+// `pick` prints, as JSON, the first candidate of the role whose provider check passed
+// and that quota.md does not block now, and exits 1 when there is none: the watcher
+// picks its dispatcher's model with it, without reading the files.
 // No dependencies: it runs from wherever the skill is installed (a plugin, a skills folder), which has no node_modules.
 import fs from "node:fs";
 import os from "node:os";
@@ -53,6 +57,11 @@ export function candidateId(c) {
 // The channel that runs the candidate: `via`, else the provider itself.
 export function channelOf(c) {
   return c.options.via ?? c.provider;
+}
+
+// The candidate as roles.md writes it: `<provider>/<model>`, then effort, then via.
+export function candidateText(c) {
+  return [`${c.provider}/${c.model}`, c.options.effort && `effort=${c.options.effort}`, c.options.via && `via=${c.options.via}`].filter(Boolean).join(" ");
 }
 
 // Role lines are `<role>: <candidate>, <candidate>`, lowercase key at the start of the
@@ -159,6 +168,21 @@ export function readMemory(dir) {
   return { checks, blocks, lastUse };
 }
 
+// The first candidate of `role` the factory may start now: its provider check passed
+// (providers.md) and no block in quota.md lasts past `now`. Null when there is none.
+export function pickCandidate(root, role, { now = new Date() } = {}) {
+  const loaded = loadRoles(root);
+  const memory = readMemory(factoryMemory(root));
+  for (const c of loaded?.roles[role] ?? []) {
+    const id = candidateId(c);
+    if (!/^PASS\b/.test(memory.checks.get(id) ?? "")) continue;
+    const until = memory.blocks.get(id);
+    if (until && new Date(until) > now) continue;
+    return { role, candidate: candidateText(c), id, provider: c.provider, model: c.model, channel: channelOf(c), effort: c.options.effort ?? null };
+  }
+  return null;
+}
+
 // ---------- output ----------
 
 const minute = (d) => d.toISOString().slice(0, 16) + "Z";
@@ -215,7 +239,9 @@ export function renderCheck(root) {
 }
 
 function main(argv) {
-  const [command, ...rest] = argv;
+  const [command, ...args] = argv;
+  const role = command === "pick" ? args[0] : undefined;
+  const rest = command === "pick" ? args.slice(1) : args;
   const flags = {};
   for (let i = 0; i < rest.length; i += 2) {
     if (!rest[i].startsWith("--") || rest[i + 1] === undefined) return usage();
@@ -232,11 +258,17 @@ function main(argv) {
     process.stdout.write(renderShow(root, { channels: flags.channels?.split(",").filter(Boolean), now }));
     return 0;
   }
+  if (command === "pick") {
+    if (!ROLES.includes(role)) return usage();
+    const picked = pickCandidate(root, role, { now: flags.now ? new Date(flags.now) : new Date() });
+    process.stdout.write(JSON.stringify(picked ?? { role, candidate: null }) + "\n");
+    return picked ? 0 : 1;
+  }
   return usage();
 }
 
 function usage() {
-  process.stderr.write("usage: roles.mjs check [--root <project>]\n       roles.mjs show [--root <project>] [--channels <a,b>] [--now <ISO time>]\n");
+  process.stderr.write("usage: roles.mjs check [--root <project>]\n       roles.mjs show [--root <project>] [--channels <a,b>] [--now <ISO time>]\n       roles.mjs pick <role> [--root <project>] [--now <ISO time>]\n");
   return 2;
 }
 

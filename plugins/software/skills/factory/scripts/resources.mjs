@@ -90,7 +90,7 @@ export function loadConfig(root) {
     maxWorkers,
     maxTickets,
     capacity,
-    wakeTimeoutMs: durationMs(line("Wake timeout") ?? "15 minutes") ?? 15 * 60_000,
+    wakeTimeoutMs: durationMs(line("Wake timeout") ?? "60 minutes") ?? 60 * 60_000,
   };
 }
 

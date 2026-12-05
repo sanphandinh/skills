@@ -126,7 +126,7 @@ Run every command after the merge from the memory folder: the manager may remove
 
 1. Stop your live workers. Post the build result's `handoff` on the ticket as a comment starting `## Handoff` (add the heading only when the handoff does not start with it), unless one is there; close the ticket unless the merge did.
 2. Delete the remote branch when it is still there (`gh api -X DELETE repos/<owner>/<repo>/git/refs/heads/<branch>`, then `gh api repos/<owner>/<repo>/git/refs/heads/<branch>` answers 404; the memory folder has no `origin`. Here a 404 from the check, and a 422 from the DELETE of a branch already gone, mean the step is done), and `<memory>/evidence/<n>/`.
-3. `res unclaim <n>`: it releases every resource and the claim; the dispatcher wakes whoever waited on this ticket.
+3. `res unclaim <n>`: it releases every resource and the claim. Then wake-now: the next dispatcher wakes whoever waited on this ticket and claims into the freed place without waiting for the watcher's interval.
 4. Clear flag-human, unwatch-pr, record, settle.
 
 Running it twice is harmless: each step looks before it acts.
@@ -137,7 +137,7 @@ The pull request was closed without a merge and the ticket is still open:
 
 1. Stop your live workers. Post a brief asking whether to close the ticket for good or build it again, and set the ticket to `ready-for-human`. Post no handoff, and leave the ticket open.
 2. When the branch is a `factory/*` branch and the pull request's head is in `refs/pull/<number>/head` (`git fetch origin refs/pull/<number>/head`, then `git log FETCH_HEAD..HEAD` prints nothing), delete the remote branch. Keep any other branch.
-3. `res unclaim <n> --state closed_unmerged`, unwatch-pr, clear flag-human, record, settle.
+3. `res unclaim <n> --state closed_unmerged`, wake-now, unwatch-pr, clear flag-human, record, settle.
 
 The workspace stays for the dispatcher's sweep. When a person hands the ticket back as `ready-for-agent`, the dispatcher claims it again from the start, on a branch name not used yet.
 
