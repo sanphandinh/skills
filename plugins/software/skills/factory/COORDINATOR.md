@@ -168,8 +168,7 @@ Every worker runs on one model, picked when it starts. Each step takes a role: `
 
 1. passed the provider check of the setup smoke test (`providers.md`);
 2. inspect reports as able to take work now;
-3. is not blocked in `quota.md`, or its block has expired;
-4. for the `reviewer` role, is of another model family than the model that built the head it checks (the build result's `route`).
+3. is not blocked in `quota.md`, or its block has expired.
 
 Pass it to start-worker, fill it into the work order as `<route>` so the result carries it (WORK-ORDERS.md), and record it in the story. With every candidate filtered out, start nothing for that step (**Starting a worker**, 1). Never run a step on a model outside its route.
 

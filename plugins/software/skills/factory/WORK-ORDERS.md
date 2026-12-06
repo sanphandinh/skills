@@ -46,10 +46,10 @@ Playbook: none: this order is the whole step, so leave out the common part's sen
 
 > Step: verify pull request <url> at commit `<head_sha>`. Read only: change no tracked file and make no commit. Save evidence (screenshots, logs) under `<memory>/evidence/<number>/`, never in this checkout. <When this is a re-run after an unverified round: the criteria still open are <list>; last time <reasons>.> <When the project's `Scarce resources` names one this step holds: you hold <resource>; follow the playbook's rules for a scarce resource.>
 
-Playbook: `verify`. Role: `reviewer`, of another model family than the build's. Skills to resolve: none beyond the playbook's.
+Playbook: `verify`. Role: `reviewer`. Skills to resolve: none beyond the playbook's.
 
 ## review
 
 > Step: review pull request <url> at commit `<head_sha>`, with the fixed point `origin/<trunk>`. Read only: change no file and make no commit. Review the commits, not the working tree: a verifier may be running in this checkout, and untracked files it makes are not part of the change.
 
-Playbook: `review`. Role: `reviewer`, of another model family than the build's. Skills to resolve: `code-review`.
+Playbook: `review`. Role: `reviewer`. Skills to resolve: `code-review`.

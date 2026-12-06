@@ -67,13 +67,13 @@ test("check reports an unknown role, a malformed candidate, an unknown option an
   assert.match(r.out, /roles\.md:7: role "coordinator" has no candidate/);
 });
 
-test("check warns when every reviewer is the worker's model family, whatever the channel", () => {
+test("check accepts a reviewer of the worker's model family", () => {
   const r = run(
-    project({ "docs/agents/roles.md": "worker: anthropic/claude-sonnet-5-5\nreviewer: anthropic/claude-opus-5-5 via=cursor\n" }),
+    project({ "docs/agents/roles.md": "worker: anthropic/claude-sonnet-5-5\nreviewer: anthropic/claude-opus-5-5\n" }),
     "check",
   );
   assert.equal(r.code, 0);
-  assert.match(r.out, /warning: every reviewer candidate is from anthropic/);
+  assert.doesNotMatch(r.out, /warning/);
 });
 
 test("without a roles file, check passes and show says workers run on the session's model", () => {

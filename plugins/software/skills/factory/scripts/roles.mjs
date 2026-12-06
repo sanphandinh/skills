@@ -93,12 +93,6 @@ export function parseRoles(text) {
     }
     roles[role] = list;
   });
-  // A reviewer checks the worker's change from another model family. The family is the
-  // model's maker, the provider part, whatever channel runs it.
-  const worker = roles.worker?.[0];
-  if (worker && roles.reviewer?.length && roles.reviewer.every((c) => c.provider === worker.provider)) {
-    warnings.push(`every reviewer candidate is from ${worker.provider}, like the first worker candidate; a reviewer should be another model family`);
-  }
   return { roles, errors, warnings };
 }
 

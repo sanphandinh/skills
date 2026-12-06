@@ -47,7 +47,7 @@ Then the roles. Only the factory reads `docs/agents/roles.md`: the model each se
   - `coordinator`: a steady model that follows long instructions and calls the manager's tools (one per claimed ticket, for its whole life);
   - `worker`: a reliable coding model (`build`);
   - `thinker`: the strongest reasoning model (`plan`);
-  - `reviewer`: strong reasoning, **another model family than `worker`** (`verify`, `review`); say so when none is offered.
+  - `reviewer`: strong reasoning (`verify`, `review`); any model family, the `worker`'s included.
 
   Ask the user to accept the table or change roles, then write the file from [roles-template.md](roles-template.md) (its explanation, then one line per role), run `roles.mjs check` until it passes, show the diff, and commit it on trunk on its own as "Configure factory roles" and push.
 - When an old file was converted, ask whether to delete it now; delete it only on a yes.
