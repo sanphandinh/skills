@@ -76,7 +76,7 @@ The **Ticket chain** (step 11) then takes it to **Collisions**.
 
 ### Build
 
-A `build` worker (**Starting a worker**). On `done`, confirm the branch is on the remote at the result's `head_sha` (`git ls-remote origin <branch>`). Without a pull request, open it from the result's `pr_title` and `pr_body` (`gh pr create --head <branch> --base <trunk> --title "<pr_title>" --body "<pr_body>"`), write its number into the record (`pr`), link-pr, watch-pr. With one, replace its title and body: `gh pr edit <number> --title "<pr_title>" --body "<pr_body>"`. For a build a comment asked for, reply to that comment with the commit.
+A `build` worker (**Starting a worker**). On `done`, confirm the branch is on the remote at the result's `head_sha` (`git ls-remote origin <branch>`) and reset `prBodyRounds` to `0` (`res ticket set <n> --json '{"prBodyRounds":0}'`). Without a pull request, open it from the result's `pr_title` and `pr_body` (`gh pr create --head <branch> --base <trunk> --title "<pr_title>" --body "<pr_body>"`), write its number into the record (`pr`), link-pr, watch-pr. With one, replace its title and body: `gh pr edit <number> --title "<pr_title>" --body "<pr_body>"`. For a build a comment asked for, reply to that comment with the commit.
 
 ### Check
 
@@ -95,7 +95,9 @@ A result for an older head is stale: drop it. Untracked files the verifier made 
 
 ### Rework
 
-Below `Fix rounds` rework rounds (`reworkRounds` in the record): post `## Factory rework <k>` listing the blocking findings, add one to `reworkRounds`, then, when any finding is of kind `design`, `res ticket set <n> --json '{"planCleared":false}'` and a `plan` worker first (its revised plan goes up as a new `## Factory plan`, then **Collisions**), else a `build` worker with the findings. A failed required check is a finding of kind `code`, with the check's name and log link. At `Fix rounds`, **hold** with a brief instead. When a person grants extra rounds, say in every later brief how many were granted, and offer splitting what is left into a follow-up ticket as one of the options.
+When every blocking finding of the latest review is of kind `pr_body` and neither `factory/verify` nor any required check failed, fix the pull request body without spending a rework round (post no `## Factory rework` comment and leave `reworkRounds` unchanged). Below 2 attempts on this head (`prBodyRounds` in the record): add one to `prBodyRounds` and start a `pr-body` worker (**Starting a worker**, role `scout`). On its `done`, act only if the result's `head_sha` is still the head: replace the pull request's title and body (`gh pr edit <number> --title "<pr_title>" --body "<pr_body>"`) and set `factory/review` back to `pending` on that commit (leaving `factory/verify` untouched because the commit did not change), so the **Ticket chain** runs **Check** for `review` only. At 2 `prBodyRounds`, **hold** with a brief instead.
+
+Otherwise, below `Fix rounds` rework rounds (`reworkRounds` in the record): post `## Factory rework <k>` listing the blocking findings, add one to `reworkRounds`, then, when any finding is of kind `design`, `res ticket set <n> --json '{"planCleared":false}'` and a `plan` worker first (its revised plan goes up as a new `## Factory plan`, then **Collisions**), else a `build` worker with the findings. A failed required check is a finding of kind `code`, with the check's name and log link. At `Fix rounds`, **hold** with a brief instead. When a person grants extra rounds, say in every later brief how many were granted, and offer splitting what is left into a follow-up ticket as one of the options.
 
 ### Land
 
@@ -164,7 +166,7 @@ Hold releases everything; it keeps only the workspace and the claim.
 
 ## Routing
 
-Every worker runs on one model, picked when it starts. Each step takes a role: `plan` runs on `thinker`, `build` on `worker`, `verify` and `review` on `reviewer`. Each role has a **route** in the project's `docs/agents/roles.md`, reread every turn: its candidates in order. Take the first candidate the manager can run (its reference says how a candidate maps to it) that:
+Every worker runs on one model, picked when it starts. Each step takes a role: `plan` runs on `thinker`, `build` on `worker`, `pr-body` on `scout`, `verify` and `review` on `reviewer`. Each role has a **route** in the project's `docs/agents/roles.md`, reread every turn: its candidates in order. Take the first candidate the manager can run (its reference says how a candidate maps to it) that:
 
 1. passed the provider check of the setup smoke test (`providers.md`);
 2. inspect reports as able to take work now;

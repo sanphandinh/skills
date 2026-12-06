@@ -42,6 +42,14 @@ Given in **Land** (COORDINATOR.md), and on the wake after a red trunk (**Worker 
 
 Playbook: none: this order is the whole step, so leave out the common part's sentence that names a playbook, and its list of skills. Role: `worker`. Skills to resolve: none.
 
+## pr-body
+
+> Step: rewrite the title and body of pull request <url> at commit `<head_sha>`, with the fixed point `origin/<trunk>`. Read only: change no file and make no commit. Read the ticket, the plan, the current pull request title and body, `git diff origin/<trunk>...HEAD`, `docs/agents/merge-policy.md`, and these `pr_body` findings from review: <findings>.
+>
+> Rewrite the whole `pr_title` and `pr_body` with the `pr` skill (at `<path of pr/SKILL.md>`) so every claim — Summary, Merge Danger door and blast radius from `docs/agents/merge-policy.md`, Deviations from the plan, and `Closes #<number>` — matches the diff and plan. Fix every finding and check the rest of the body against the diff so no other inaccuracy remains. Write the result with the `pr-body` keys (`head_sha`, `pr_title`, `pr_body`) of `<smode>/RESULTS.md`.
+
+Playbook: none: this order is the whole step, so leave out the common part's sentence that names a playbook. Role: `scout`. Skills to resolve: `pr`.
+
 ## verify
 
 > Step: verify pull request <url> at commit `<head_sha>`. Read only: change no tracked file and make no commit. Save evidence (screenshots, logs) under `<memory>/evidence/<number>/`, never in this checkout. <When this is a re-run after an unverified round: the criteria still open are <list>; last time <reasons>.> <When the project's `Scarce resources` names one this step holds: you hold <resource>; follow the playbook's rules for a scarce resource.>
