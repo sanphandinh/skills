@@ -75,6 +75,9 @@ test("claim: a second claim of the same ticket is refused, and overlapping claim
   assert.equal(rec.claimed, true);
   assert.equal(rec.state, "running");
   assert.equal(rec.due, at(15));
+  assert.equal(rec.prBodyRounds, 0);
+  assert.equal(r.setTicket(ctx(root), 13, { prBodyRounds: 1 }).prBodyRounds, 1);
+  assert.equal(r.setTicket(ctx(root), 13, { prBodyRounds: 0 }).prBodyRounds, 0);
 });
 
 test("claim: refused while paused, so a dispatcher that already read running still cannot claim", () => {

@@ -231,6 +231,7 @@ function blankTicket(n) {
     tasks: [],
     reworkRounds: 0,
     conflictRounds: 0,
+    prBodyRounds: 0,
     files_to_change: [],
     planCleared: false,
     landing: false,

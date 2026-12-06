@@ -6,7 +6,7 @@ What a worker returns when its work order asks for a result object: one JSON obj
 
 Every result has these:
 
-- `step`: `plan`, `build`, `verify` or `review`, as the work order names it.
+- `step`: `plan`, `build`, `pr-body`, `verify` or `review`, as the work order names it.
 - `ticket`: the ticket's number or id, as the work order gives it.
 - `route`: the candidate the factory's coordinator started this worker on, copied exactly from the work order, never your own guess (`<provider>/<model>`, then ` via=<channel>` when it has one).
 - `ok`: true when the step is done.
@@ -34,6 +34,14 @@ From the `ticket` playbook, stopped at its step 7.
 - `handoff`: the whole handoff, from the template in `docs/agents/issue-tracker.md`, naming interfaces by name and behaviour, never by file path or line.
 - `deviations`: each departure from the plan with its reason; empty when none.
 
+## pr-body
+
+Rewriting a pull request title and body when review failed on `pr_body` alone (no code change).
+
+- `head_sha`: the commit the pull request is at (unchanged).
+- `pr_title`: the pull request's title.
+- `pr_body`: the whole pull request body, written with the `pr` skill.
+
 ## verify
 
 From the `verify` playbook.
@@ -60,5 +68,5 @@ From the `review` playbook.
 Each finding of `verify` or `review` is an object:
 
 - `severity`: `blocking` or `note`. The worker that found it owns it; nobody downstream changes it.
-- `kind`: `design`, `code`, `test` or `scope`.
+- `kind`: `design`, `code`, `test`, `scope` or `pr_body` (`pr_body` only when the mistake is in the pull request title or body and no code needs to change).
 - `detail`: what is wrong, where, and why it matters.
