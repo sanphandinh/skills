@@ -434,14 +434,16 @@ function knownSkills(root, commit) {
   return names;
 }
 
+// Upstream is fetched by URL into its own ref namespace, never through a git
+// remote: tools that resolve a fork's base repository (gh, T3 Code) prefer a
+// remote named "upstream" and would open pull requests against it.
 function upstreamRef(cfg) {
-  return `${cfg.remote ?? "upstream"}/${cfg.branch ?? "main"}`;
+  return `refs/upstream/${cfg.branch ?? "main"}`;
 }
 
 export function fetchUpstream(root, cfg) {
-  const remote = cfg.remote ?? "upstream";
-  if (!gitOk(root, ["remote", "get-url", remote])) git(root, ["remote", "add", remote, cfg.repo]);
-  git(root, ["fetch", "--quiet", remote, cfg.branch ?? "main"]);
+  const branch = cfg.branch ?? "main";
+  git(root, ["fetch", "--quiet", "--no-tags", cfg.repo, `+refs/heads/${branch}:${upstreamRef(cfg)}`]);
 }
 
 // Export an upstream skill at a commit into a temp dir: renamed to its local

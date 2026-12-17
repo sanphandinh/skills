@@ -142,7 +142,6 @@ test("list prints nothing for a catalog with no skills", () => {
 
 const UPSTREAM_MD = (src) => `---
 repo: ${src}
-remote: upstream
 branch: main
 rewrites:
   - pattern: "\`/([a-z][a-z0-9-]+)\`"
@@ -212,6 +211,14 @@ test("this repo's rewrite rules turn slash skills into plain references and leav
   upstreamAdd(local, "skills/eng/prose", "core");
   const md = fs.readFileSync(path.join(local, "plugins/core/skills/prose/SKILL.md"), "utf8");
   assert.match(md, /Use the `bar` skill vocabulary and the `bar` skill\. Fall back to `\/tmp`, run `\/clear`, then use the `bar` skill\./);
+});
+
+test("upstream fetches the repo URL into refs/upstream and adds no git remote", () => {
+  const { up, local } = upstreamPair();
+  editUpstream(up, "Line three.", "Line three, improved upstream.");
+  upstreamStatus(local);
+  assert.equal(git(local, "remote"), "", "no remote, so tools that pick a fork's upstream remote never see one");
+  assert.equal(git(local, "rev-parse", "refs/upstream/main"), git(up, "rev-parse", "HEAD"));
 });
 
 test("upstream pull keeps local edits and brings in upstream changes", () => {
