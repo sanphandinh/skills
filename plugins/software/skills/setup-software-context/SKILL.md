@@ -13,7 +13,7 @@ Scaffold the per-repo configuration that the engineering skills assume:
 - **Triage labels**: the strings used for the five canonical triage roles
 - **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
 - **Response language**: which natural language agents use for user-facing prose
-- **Bug template**: a fixed-shape bug issue template in the tracker, so every bug reaches an agent with a reproduction check it can run
+- **Bug template**: a fixed-shape bug issue template in the tracker, so every bug reaches an agent with the steps and criteria it needs to reproduce it
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -85,7 +85,7 @@ On **yes**, set `Reply language: match-user`. On **no**, ask which fixed languag
 
 > Do you want a bug issue template installed in your tracker? (recommended: **yes**)
 
-> Explainer: A person who hits a bug files it in a fixed shape: summary, actual and expected behavior, steps, environment, and reproduction criteria whose `Verify:` lines an agent can run without a person. Without the template, a bug reaches an agent in whatever shape the reporter chose, and the agent can only guess which behavior is the bug.
+> Explainer: A person who hits a bug files it in a fixed shape, in plain language: summary, actual and expected behavior, steps, environment, and reproduction criteria saying what is wrong now and right once fixed. The agent turns those into its own checks. Without the template, a bug reaches an agent in whatever shape the reporter chose, and the agent can only guess which behavior is the bug. The `to-bug` skill writes a report in this shape from a conversation.
 
 On **yes**, the template is installed for the tracker chosen in Section A; see step 4. Skip the section when the user declined bug templates before, or when exploration found a bug template already installed (a `bug.yml` form, a `Bug.md` template, or `.scratch/bugs/`). Other issue templates in the project are left alone either way.
 

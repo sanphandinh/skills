@@ -25,6 +25,7 @@ Each line is `<skill>: <plugin>`. The skill's file is `plugins/<plugin>/skills/<
 - setup-verification: software
 - smode: software
 - tdd: software
+- to-bug: software
 - to-spec: software
 - to-tickets: software
 - triage: software

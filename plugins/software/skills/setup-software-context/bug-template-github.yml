@@ -1,11 +1,11 @@
 name: Bug
-description: Report a bug in a fixed shape so an agent or a person can reproduce it and check the fix without asking you.
+description: Report a bug in plain language, in a fixed shape, so an agent or a person can reproduce it and check the fix without asking you.
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Fill every required field. The reproduction criteria are what an agent runs to check your claim and, later, the fix, so write them with care.
+        Fill every required field in your own words; no command, script or test is needed. An agent follows your steps to see the bug, then checks your reproduction criteria before and after the fix, so write them with care.
   - type: textarea
     id: summary
     attributes:
@@ -50,11 +50,10 @@ body:
     attributes:
       label: Reproduction criteria
       description: |
-        At least one checkbox. Give each a `Verify:` line that an agent can run without a person: a command, a request, or automated browser steps. A purely manual check is not accepted.
-        The `Verify:` line must fail while the bug exists and pass after a correct fix, so it proves this bug and nothing nearby.
+        At least one checkbox, in plain language: something you can see that is wrong now and will be right once the bug is fixed. Write what you would look at yourself to tell the bug from the fix.
       placeholder: |
-        - [ ] The export of an empty list returns an empty file instead of an error
-          Verify: `npm run export -- --input fixtures/empty.json; echo $?` prints 0
+        - [ ] Exporting an empty list downloads an empty file instead of showing an error
+        - [ ] Names in the same generation sit at the same height on the chart
     validations:
       required: true
   - type: textarea
