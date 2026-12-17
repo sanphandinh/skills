@@ -100,5 +100,6 @@ The human defines the bug completely, up front, in a fixed template with require
 
 ## Further Notes
 
+- 2026-12-18, superseded in part: reporters write in plain language and the bug template carries no `Verify:` lines. A reporter cannot write commands or tests, and requiring them stopped a clearly described visual bug at `needs-info`. Intake now checks that the fields are complete and reasonable, then the agent reproduces the bug from the steps and measures each reproduction criterion with checks it designs and states in the pull request. The `to-bug` skill (smode's `bug-report` playbook) writes reports in this shape. The principle below still holds: the agent never rewrites the reporter's claim.
 - The design came from a grilling session in which the first proposal (several skills, an agent refine step, routing through triage and implement) was dropped in favour of "the human defines the bug fully and the agent only verifies and fixes". Keep that principle if the template is later extended: never add a field whose job is to let an agent reinterpret the claim.
 - The `bug` category role already exists in `triage`; this spec uses it only as the label, not as a new workflow.

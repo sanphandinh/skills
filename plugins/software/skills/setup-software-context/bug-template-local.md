@@ -1,6 +1,6 @@
 # Bug issue template
 
-Copy this file to `.scratch/bugs/issues/<NN>-<slug>.md`, numbered from `01`, and fill it in. Every field marked (required) must be filled; a local file cannot enforce that, so check before you commit. Delete this paragraph and the comments in the copy.
+Copy this file to `.scratch/bugs/issues/<NN>-<slug>.md`, numbered from `01`, and fill it in, in your own words. Every field marked (required) must be filled; a local file cannot enforce that, so check before you commit. Delete this paragraph and the comments in the copy.
 
 # <NN>: <short bug title>
 
@@ -35,12 +35,10 @@ Category: bug
 ## Reproduction criteria (required)
 
 <!--
-At least one checkbox. Give each a `Verify:` line that runs without a person: a command, a request, or automated browser steps. A purely manual check is not accepted.
-The `Verify:` line must fail while the bug exists and pass after a correct fix, so it proves this bug and nothing nearby.
+At least one checkbox, in plain language: something you can see that is wrong now and will be right once the bug is fixed. Write what you would look at yourself to tell the bug from the fix; no command, script or test is needed.
 -->
 
-- [ ] <what is true once the bug is fixed>
-  Verify: <command, request, or automated browser steps that fail now and pass after the fix>
+- [ ] <what you will see once the bug is fixed>
 
 ## Evidence (optional)
 

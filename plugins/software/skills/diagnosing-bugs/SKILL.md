@@ -21,7 +21,7 @@ If the redacted output is not enough to diagnose the bug, say so and ask the use
 
 Apply this section only when the work is tied to a **bug issue** on the project's tracker. With no bug issue (the user just says "debug this" about a symptom), skip it and start at Phase 1.
 
-A **bug issue** is an issue labelled `bug` on GitHub or GitLab, or a file in the local bugs folder (`.scratch/bugs/issues/`). It is never a spec: it never carries the `spec` label, and locally it never lives in a folder with `spec.md`. The reporter has defined the bug in fixed fields; the ones you depend on are **Actual behavior**, **Expected behavior**, **Reproduction criteria** (checkboxes, each with a `Verify:` line) and the optional **Evidence**. Never rewrite or reinterpret the reporter's claim.
+A **bug issue** is an issue labelled `bug` on GitHub or GitLab, or a file in the local bugs folder (`.scratch/bugs/issues/`). It is never a spec: it never carries the `spec` label, and locally it never lives in a folder with `spec.md`. The reporter describes the bug in plain language, in fixed fields: **Summary**, **Actual behavior**, **Expected behavior**, **Steps to reproduce**, **Environment**, **Reproduction criteria** (checkboxes, each saying what is wrong now and will be right once the bug is fixed) and the optional **Evidence**. That report is the whole of the reporter's part: turning it into commands, scripts and tests is yours. Keep the claim as the reporter wrote it; your measurements are your reading of it, stated beside it.
 
 ### Find and claim
 
@@ -33,34 +33,49 @@ A **bug issue** is an issue labelled `bug` on GitHub or GitLab, or a file in the
   Skip every issue whose triage state is `needs-info` (the label on GitHub and GitLab, the `Status:` line locally) and every issue already claimed (it has an assignee on GitHub and GitLab, a `Claimed-by:` line locally). Take the oldest remaining one: the earliest created on GitHub and GitLab, the lowest number locally. If none remains, say so and stop.
 - **Claim before any work**: assign the issue to yourself on GitHub and GitLab; add a `Claimed-by: <who>` line near the top of the file locally. Use the tracker's own operations as the project's tracker setup describes them. Keep the claim until the bug is fixed or you take the [cannot-fix-yet](#cannot-fix-yet) path; release it when you move the issue to `needs-info`.
 
-### Self-verify
+### Check the report
 
-Before Phase 1, check the reporter's claim against the current code:
+Read the whole issue body and its comments, then look at the Evidence (screenshot, recording, log or transcript) so you understand what the reporter saw. Then check that the report is **complete** and **reasonable**, before you run anything:
 
-1. Read the whole issue body, then look at the Evidence (screenshot, recording, log or transcript) so you understand what the reporter saw.
-2. Run **every** `Verify:` line, unattended. Record each one as **reproduced** (it failed, showing the Actual behavior), **not reproduced** (it passed, or failed with some other symptom) or **could not run**, with its command and output, redacted as above.
-3. A bug with no runnable `Verify:` line is missing information. Do not invent a reproduction of your own and do not start Phase 1. This is a cannot-fix-yet case: see [Cannot fix yet](#cannot-fix-yet).
-4. If any `Verify:` line is not reproduced or could not run, stop. Never pick a nearby failure and diagnose that in its place. This is a cannot-fix-yet case too.
+- **Complete**: every required field is filled.
+- **Reasonable**: a developer who never met the reporter could act on it.
+  - Actual and Expected each name a behavior you can observe, and they differ.
+  - The Steps start from a state you can reach and lead to the Actual behavior.
+  - The Environment names what the bug may depend on (version or commit, browser, device, data), or says nothing in it matters.
+  - Each reproduction criterion is something you can observe, belongs to this bug, and reads one way: when two readings would lead to different fixes, that is a question for the reporter.
+  - The Evidence, when there is any, shows the Actual behavior.
+
+Judge meaning, not format: plain language, a screenshot and loose wording are enough when you can tell the bug from the fix. A report that fails a check is a [cannot-fix-yet](#cannot-fix-yet) case; ask for exactly the part that is missing or unclear.
+
+### Reproduce
+
+Follow the Steps yourself, on the surface the reporter used (the page in a browser, the request, the command), in the stated Environment. When the report includes a command, a test or a link that shows the bug, start from it. Then check each reproduction criterion against what you observe, with a measurement you design: for a layout, read positions and sizes from the rendered page; for output, compare it with the Expected behavior. Record each criterion with how you measured it and its result, redacted as above:
+
+- **reproduced**: it is wrong now, the way the Actual behavior says;
+- **already holds**: it is right now; it stays a check the fix must keep true;
+- **could not check**: it needs something you cannot reach (an account, data, a device, an environment).
+
+The bug **reproduces** when following the Steps shows the Actual behavior, at least one criterion is reproduced, and none is left at could not check: hand over to Phase 1. Anything else is a [cannot-fix-yet](#cannot-fix-yet) case. Work only the reporter's bug: a different failure you meet on the way is a separate bug, at most a line in your comment.
 
 ### Hand over to Phase 1
 
-When every `Verify:` line is reproduced, those lines are your first feedback loop for Phase 1: start from the reporter's own commands, then tighten them. The Phase 1 completion criterion and every later phase apply as written.
+When the bug reproduces, your measurements are the first feedback loop of Phase 1: turn them into one command (a test, a script, a headless browser run) that asserts every reproduced criterion, with the criteria that already hold as guards, then tighten it. The Phase 1 completion criterion and every later phase apply as written. Put each criterion's measurement in the pull request, so the reporter sees how their words were read.
 
 ### Cannot fix yet
 
 When the work is tied to a bug issue and you cannot proceed, give the reporter feedback on the issue and take the bug out of the pick-up queue. The cases are:
 
-- self-verify did not reproduce the Actual behavior, or a `Verify:` line could not run;
-- the bug has no runnable `Verify:` line;
+- the report is incomplete, or a field is not reasonable ([Check the report](#check-the-report));
+- the bug does not reproduce, or a criterion could not be checked ([Reproduce](#reproduce));
 - no red-capable feedback loop can be built (Phase 1);
 - no correct regression seam exists (Phase 5).
 
 Then:
 
-1. **Comment on the issue** with three parts:
-   - **What was run**: every command, request or check you ran, each with its result (reproduced, not reproduced, could not run) and its output.
-   - **What was tried**: the other loops, seams or reproductions you attempted, and why each fell short.
-   - **What is needed from the reporter**: the specific missing item, such as a `Verify:` line that runs unattended and fails while the bug exists, access to the environment that reproduces it, or a captured artifact.
+1. **Comment on the issue.** When the bug did not reproduce, say so in the first line, with what you saw instead. Then three parts:
+   - **What was checked**: the fields that are missing or unclear, and for each reproduction criterion how you measured it and its result (reproduced, already holds, could not check), with its output or a screenshot.
+   - **What was tried**: the other steps, loops, seams or reproductions you attempted, and why each fell short.
+   - **What is needed from the reporter**: the specific missing item, asked in terms the reporter can answer: what they did, saw or used, such as a missing field, a clearer step, the data or account that shows the bug, access to the environment, or a screenshot or recording. Commands and tests stay your work.
 
    The comment is public, so apply [Redact](#redact) to everything in it. Write `<REDACTED>` for a secret in a command or an output, and name the environment variable that holds it instead of its value. If the redacted output is not enough for the reporter to act on, say so in the comment.
 2. **Move the issue to `needs-info` and release your claim**, using the label string for that role in the project's triage label mapping:

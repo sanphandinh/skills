@@ -19,10 +19,8 @@ Environment (required)
 Version or commit, operating system, runtime, browser, and anything else the bug depends on.
 
 Reproduction criteria (required)
-At least one checkbox. Give each a `Verify:` line that runs without a person: a command, a request, or automated browser steps. A purely manual check is not accepted.
-The `Verify:` line must fail while the bug exists and pass after a correct fix, so it proves this bug and nothing nearby.
-- [ ] <what is true once the bug is fixed>
-  Verify: <command, request, or automated browser steps that fail now and pass after the fix>
+At least one checkbox, in plain language: something you can see that is wrong now and will be right once the bug is fixed. Write what you would look at yourself to tell the bug from the fix; no command, script or test is needed.
+- [ ] <what you will see once the bug is fixed>
 
 Evidence (optional)
 A screenshot or screen recording for a visual bug; a log or terminal transcript otherwise. Leave empty if there is none. Redact secrets and personal data.

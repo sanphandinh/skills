@@ -72,7 +72,7 @@ Route by the signal in the request, not by how big it sounds. Signals match by m
 
 1. An explicit command or reference (`setup`, `factory once`, a pull request number, a ticket or spec path, a handoff) wins over a description of the work.
 2. Work that needs more than one ticket goes to `spec`, however it is worded.
-3. A request that changes nothing goes to `quick`, `investigation` or `prototype`, never to a playbook that builds.
+3. A request that changes nothing goes to `quick`, `investigation` or `prototype`, and a request to file a bug without fixing it goes to `bug-report`; neither goes to a playbook that builds.
 4. Take `quick` only when every one of its limits holds; when unsure, take the fuller playbook.
 5. Nothing fits: write `Playbook: none (<reason>)` and work through the triggers above.
 
@@ -88,6 +88,7 @@ Route by the signal in the request, not by how big it sounds. Signals match by m
 | One ticket to build (its path, number or link) | Ticket (`playbooks/ticket.md`): build one ticket from plan to pull request |
 | New issues or outside pull requests to sort, "triage" | Triage (`playbooks/triage.md`): move them through the triage roles |
 | A finished session to learn from, "retro" | Retro (`playbooks/retro.md`): turn it into changes to the agent's environment |
+| A bug to file on the tracker, not to fix now: "file a bug", "report this bug", "create a bug issue" | Bug report (`playbooks/bug-report.md`): write it into the bug template and file it |
 | A symptom: an error, a stack trace, wrong output, a failing test, a regression | Bug fix (`playbooks/bug-fix.md`): reproduce, diagnose and fix with evidence |
 | An idea, or work too big for one ticket; "write a spec", "break this into tickets" | Spec (`playbooks/spec.md`): from an idea to a spec and tickets |
 | New or changed behaviour that fits one ticket | Feature (`playbooks/feature.md`): new or changed behaviour |
