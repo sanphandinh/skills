@@ -1,6 +1,5 @@
 ---
 repo: https://github.com/mattpocock/skills
-remote: upstream
 branch: main
 rewrites:
   - from: ADR-0007
