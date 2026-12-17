@@ -3,7 +3,6 @@ repo: https://github.com/mattpocock/skills
 remote: upstream
 branch: main
 rewrites:
-  # Upstream's example ADR number; this repository has its own ADR-0007, which the validator keeps out of skills.
   - from: ADR-0007
     to: ADR-0042
   - from: setup-matt-pocock-skills
@@ -62,61 +61,61 @@ ignore:
 skills:
   grilling:
     path: skills/productivity/grilling
-    commit: 5beb35b040e3de97e54fa9e386d7e42d15c295c2
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   grill-me:
     path: skills/productivity/grill-me
     commit: 24fe0ef7737efae15c87225755e9f6f5965e4888
   handoff:
     path: skills/productivity/handoff
-    commit: 49dd158d1076134a641b33efb035946536778336
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   research:
     path: skills/engineering/research
-    commit: 24fe0ef7737efae15c87225755e9f6f5965e4888
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   writing-for-agents:
     path: skills/productivity/writing-for-agents
     commit: 24fe0ef7737efae15c87225755e9f6f5965e4888
   setup-software-context:
     path: skills/engineering/setup-matt-pocock-skills
-    commit: 49dd158d1076134a641b33efb035946536778336
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   to-spec:
     path: skills/engineering/to-spec
     commit: 24fe0ef7737efae15c87225755e9f6f5965e4888
   to-tickets:
     path: skills/engineering/to-tickets
-    commit: 49dd158d1076134a641b33efb035946536778336
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   implement:
     path: skills/engineering/implement
-    commit: 49dd158d1076134a641b33efb035946536778336
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   tdd:
     path: skills/engineering/tdd
-    commit: 49dd158d1076134a641b33efb035946536778336
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   codebase-design:
     path: skills/engineering/codebase-design
-    commit: 24fe0ef7737efae15c87225755e9f6f5965e4888
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   code-review:
     path: skills/engineering/code-review
-    commit: 49dd158d1076134a641b33efb035946536778336
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   diagnosing-bugs:
     path: skills/engineering/diagnosing-bugs
     commit: 5beb35b040e3de97e54fa9e386d7e42d15c295c2
   domain-modeling:
     path: skills/engineering/domain-modeling
-    commit: 24fe0ef7737efae15c87225755e9f6f5965e4888
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   grill-with-docs:
     path: skills/engineering/grill-with-docs
     commit: 24fe0ef7737efae15c87225755e9f6f5965e4888
   implement-spec:
     path: skills/engineering/implement-spec
-    commit: 24fe0ef7737efae15c87225755e9f6f5965e4888
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   wayfinder:
     path: skills/engineering/wayfinder
-    commit: 5beb35b040e3de97e54fa9e386d7e42d15c295c2
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   pr:
     path: skills/engineering/pr
     commit: 24fe0ef7737efae15c87225755e9f6f5965e4888
   improve-codebase-architecture:
     path: skills/engineering/improve-codebase-architecture
-    commit: 24fe0ef7737efae15c87225755e9f6f5965e4888
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   wait-what:
     path: skills/productivity/wait-what
     commit: 24fe0ef7737efae15c87225755e9f6f5965e4888
@@ -128,13 +127,13 @@ skills:
     commit: 49dd158d1076134a641b33efb035946536778336
   retro:
     path: skills/engineering/retro
-    commit: 5beb35b040e3de97e54fa9e386d7e42d15c295c2
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   prototype:
     path: skills/engineering/prototype
-    commit: 5beb35b040e3de97e54fa9e386d7e42d15c295c2
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
   wizard:
     path: skills/engineering/wizard
-    commit: 5beb35b040e3de97e54fa9e386d7e42d15c295c2
+    commit: 61703f8f71d668e40369940cc95e0d758d02e67b
 ---
 # Upstream: mattpocock/skills
 

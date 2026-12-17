@@ -107,9 +107,9 @@ Every acceptance criterion gets a `Verify:` line under it: the command to run or
 
 <issue-template>
 
-## Parent
+## Parent (optional)
 
-A reference to the parent issue on the tracker (if the source was an existing issue, otherwise omit this section).
+The parent issue's title followed by its reference on the tracker.
 
 ## What to build
 
