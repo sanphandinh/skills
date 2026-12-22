@@ -4,7 +4,7 @@ The owner enters Dev keys in the Orca app under **Project Settings → Secrets &
 
 - **Sandbox keys only.** Every new terminal of the project, including one running a setup script, gets all of its secrets, and any code run there can read them. The rules below reduce exposure; they are not isolation. A key that can move real money, reach real customers, or touch production never goes in.
 - **Production values** stay in Cloudflare Secrets or GitHub Actions Environments, never on this machine.
-- **Pending a pilot:** it is not yet confirmed that a terminal opened by a worker receives a project secret. Chat workers themselves appear not to. Until a real check has passed this way, treat real integrations as untested.
+- **Who receives them:** a new Orca terminal that a worker opens in a worktree does, and so do its child processes (confirmed on Orca 1.4.318). The worker's own chat shell does not, so a key missing there means nothing.
 
 ## Worker Rules
 
