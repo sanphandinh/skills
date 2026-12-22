@@ -6,7 +6,7 @@ Part of `core` and `software` is derived from mattpocock/skills; see `UPSTREAM.m
 ## Principles
 
 - **Skills are process, context is knowledge.** A skill says how to do something and is the same in every project. Project knowledge (domain, architecture, brand voice, SEO competitors) belongs in that project's `AGENTS.md` and `CONTEXT.*.md`, never in a skill.
-- **One session works, the factory delegates.** smode and every skill it runs work in the session that started them, on its model; a skill that uses sub-agents by design runs them on the harness's default sub-agent and the session's model. Only the `factory` delegates by role (`scout`, `worker`, `thinker`, `reviewer`, `coordinator`, defined by its `scripts/roles.mjs`), with each project's `docs/agents/roles.md` mapping roles to models (ADR-0004, ADR-0006). No plugin carries agents (ADR-0005), and no skill names a concrete model.
+- **One session works, the factory delegates.** smode and every skill it runs work in the session that started them, on its model; a skill that uses sub-agents by design runs them on the harness's default sub-agent and the session's model. Only the `factory` delegates by role (`scout`, `worker`, `thinker`, `reviewer`, `coordinator`, defined by its `scripts/roles.mjs`), with each project's `docs/agents/roles.md` mapping roles to models (ADR-0004, ADR-0006). Separately, `bots` (`plugins/bots/`, ADR-0008) coordinates workers on Orca Bots without hardcoding models or touching `roles.md`. No plugin carries agents (ADR-0005), and no skill names a concrete model.
 - **One entry point per domain.** `smode` starts on its own for every software request and routes it to a playbook; every other skill of `software` is user-invoked and runs when smode or a person names it (ADR-0005).
 - **Configuration lives in the project.** Every setting a skill reads is a file in the project's `docs/agents/`, committed with the code; a setup skill that writes one also takes `override` to change chosen settings. Nothing is read from a harness's own config except in `harness/` docs and `references/`.
 - **Native plugins first, any install works.** Projects install with each agent's own plugin commands at project scope, and this repo adds no tooling that copies skills into projects. A skill still works when another tool (`npx skills add`) copies it into a skills folder, so no skill assumes an install layout: skills are found by name (smode's **Running a skill by name**), never by a path like `plugins/<plugin>/skills/` or a marketplace name; the validator rejects both.
@@ -14,7 +14,7 @@ Part of `core` and `software` is derived from mattpocock/skills; see `UPSTREAM.m
 
 ## Layout
 
-- `catalog.yaml`: plugins with `platform` (shared, claude) and name `prefix`. Both plugins today are shared.
+- `catalog.yaml`: plugins with `platform` (shared, claude), name `prefix`, and optional `smode-index` (`false` keeps a plugin out of smode's `skills-index.md`). All three plugins today (`core`, `software`, `bots`) are shared.
 - `plugins/<domain>/`: shared skills, `skills/<skill>/SKILL.md`, with one manifest per harness that installs plugins: `.claude-plugin/`, `.cursor-plugin/`, `.antigravity-plugin/`, all at one version.
 - `plugins/<domain>-claude/`: room for components only Claude Code has (hooks); none today, and never agents.
 - `.claude-plugin/marketplace.json`, `.cursor-plugin/marketplace.json`: the marketplaces. Antigravity installs a plugin folder; OpenCode reads skills folders (`npx skills add`).
@@ -34,7 +34,7 @@ Part of `core` and `software` is derived from mattpocock/skills; see `UPSTREAM.m
 7. A result another step reads is defined once, in smode's `RESULTS.md`; read it as "the result's `<key>`", which the validator checks.
 8. A new playbook gets a row in smode's **Playbooks** section; the validator fails on a playbook no row routes to.
 9. Put logic that must be exact in `scripts/`, with tests next to it.
-10. Skills in non-core domains carry the plugin prefix from `catalog.yaml` (`mkt-`, `seo-`).
+10. Skills in non-core domains carry the plugin prefix from `catalog.yaml` (`mkt-`, `seo-`). Exception: `bots` uses `prefix: ""` so each skill folder name matches `~/.orca/bots/<bot>/skills/<bot>` 1-to-1 (ADR-0008), and sets `smode-index: false` so it never pollutes `smode`'s index.
 
 After any change:
 
@@ -62,6 +62,8 @@ Skills listed in `UPSTREAM.md` came from mattpocock/skills. Edit them freely; `n
 - Design and debugging: `codebase-design`, `domain-modeling`, `improve-codebase-architecture`, `diagnosing-bugs` (on a bug issue it also finds and claims the bug, checks that the plain-language report is complete and reasonable, reproduces it from the reporter's steps with checks it designs, and comments and sets `needs-info` when the report falls short or the bug does not reproduce).
 - Around the build: `prototype` answers a design question with throwaway code before `to-spec`; `wizard` scripts the steps only a human can take (credentials, CI secrets, third-party dashboards, cutovers); `retro` turns a finished session into changes to the agent's environment (checks, coding standards, steering files).
 - Project setup: `setup-pre-commit`.
+
+`bots` (shared, `smode-index: false`, ADR-0008): lean 5-bot autonomous company skills installed **per Orca Bot only** inside `~/.orca/bots/<bot>/` via `npx skills add sanphandinh/skills -p -a universal --skill <bot> -y` (`skills-lock.json` SHA-256 pinning, never `-g` on coding or multi-bot machines; local symlink only for skill authoring): `eng-lead` (discovers repos live via `orca repo list` with no `memory/projects.md`, autonomously onboards trusted-org repos via `gh repo clone` + `orca repo add`, proactively bootstraps missing `docs/agents/verify.md` / `AGENTS.md` via `smode` `setup`, coordinates workers directly via `smode` with zero `factory` dependency, runs Blind Review via `smode` `review`, default-on fail-closed Risk-Based Auto-Merge with `--match-head-commit`, Spec/Prototype cycles, and isolated synthetic demo dev servers), `ops-chief` (owns the business project portfolio with `owner/repo` in `memory/north-star.md`, market/revenue research, ROI evaluation, honest Daily Autonomy Digest), `brand-marketing` (brand, product demo videos, SEO blogs, social), `growth-support` (FAQ/support, private security-vuln intake, deduplicated reproducible bug handoffs, market insights, user stories), `watchdog` (read-only 24/7 monitoring, Orca webhook `subject-from` + Orca Items/`memory/incidents.md` two-layer alert dedup, max-1 Auto-Revert PR triggers, cost anomalies, P0 escalations).
 
 ## Agent skills
 

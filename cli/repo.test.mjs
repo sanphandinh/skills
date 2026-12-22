@@ -437,3 +437,37 @@ test("every playbook is routed from the mode skill's Playbooks section", () => {
   assert.match(msgs, /mode\/playbooks\/orphan\.md: no row of the Playbooks section in SKILL\.md routes to this playbook/);
   assert.doesNotMatch(msgs, /investigation\.md: no row/);
 });
+
+test("smode-index: false excludes a plugin's skills from renderSkillsIndex and must be boolean", () => {
+  const root = modeRepo({
+    "catalog.yaml": `${CATALOG}  bots:\n    platform: shared\n    prefix: ""\n    smode-index: false\n`,
+    "plugins/bots/skills/eng-lead/SKILL.md": skill("eng-lead"),
+  });
+  writeSkillsIndexes(root);
+  const index = renderSkillsIndex(root);
+  assert.match(index, /^- alpha: core$/m);
+  assert.doesNotMatch(index, /eng-lead/);
+  assert.equal(messages(root), "");
+
+  // Referencing an unindexed (smode-index: false) skill from a mode playbook fails validation.
+  put(root, { "plugins/core/skills/mode/playbooks/investigation.md": "1. Use the `eng-lead` skill.\n" });
+  assert.match(messages(root), /investigation\.md:1: names skill "eng-lead", which is excluded from the mode skills index \(smode-index: false\)/);
+
+  const bad = repo({
+    "catalog.yaml": `${CATALOG}  bots:\n    platform: shared\n    smode-index: "no"\n`,
+    "plugins/bots/skills/eng-lead/SKILL.md": skill("eng-lead"),
+  });
+  assert.match(messages(bad), /catalog\.yaml: plugin "bots" smode-index must be a boolean/);
+});
+
+test("this repo's bots plugin validates cleanly and stays out of smode's skills index", () => {
+  const { skills, issues } = validate(REPO_ROOT);
+  const botsIssues = issues.filter((i) => i.file.startsWith("plugins/bots/"));
+  assert.deepEqual(botsIssues, []);
+  const botNames = skills.filter((s) => s.plugin === "bots").map((s) => s.name);
+  assert.deepEqual(botNames, ["brand-marketing", "eng-lead", "growth-support", "ops-chief", "watchdog"]);
+  const index = renderSkillsIndex(REPO_ROOT);
+  for (const name of botNames) {
+    assert.doesNotMatch(index, new RegExp(`^- ${name}: bots$`, "m"));
+  }
+});

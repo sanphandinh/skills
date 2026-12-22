@@ -1,6 +1,6 @@
 # Personal Skills
 
-Agent skills for Claude Code, OpenCode, Antigravity and Cursor, and for every provider T3 Code runs. Each harness installs them per project with its own tools: plugins on Claude Code, Cursor and Antigravity, the skills folder on OpenCode. There are two plugins: `core` (cross-domain process skills) and `software` (`smode`, the software skills, and the factory).
+Agent skills for Claude Code, OpenCode, Antigravity and Cursor, and for every provider T3 Code runs. Each harness installs them per project with its own tools: plugins on Claude Code, Cursor and Antigravity, the skills folder on OpenCode, and per-bot `skills/` folders on Orca Bots. There are three plugins: `core` (cross-domain process skills), `software` (`smode`, the software skills, and the factory), and `bots` (lean 5-bot autonomous company skills).
 
 - [PLATFORMS.md](PLATFORMS.md): what each agent supports and how to install in a project.
 - [UPSTREAM.md](UPSTREAM.md): syncing the skills derived from mattpocock/skills.
@@ -17,6 +17,16 @@ A human takes part at three points. First, the problem goes through `grill-with-
 
 In between, the `factory` skill runs inside an agent manager (T3 Code): a watcher starts a dispatcher when the board changes, the dispatcher claims each ready ticket and gives it its own coordinator in its own workspace, and that coordinator takes the ticket through plan (a `plan` worker settles the design before any code), build (a fresh `build` worker, test-first), check (an independent `verify` worker that drives the real product per `docs/agents/verify.md`, and a `review` worker on the Spec and Standards axes, each verdict a commit status on the exact head commit), rework, and an automatic merge when every gate in `docs/agents/merge-policy.md` holds. Every worker runs a `smode` playbook on the model its role routes to, skipping providers that are out of quota. Each merged ticket leaves a handoff for the tickets it unblocks, and the memory folder outside the repository keeps each ticket's story, a journal and a wiki of lessons. See [PLATFORMS.md](PLATFORMS.md#running-the-factory).
 
+## Autonomous bots (`bots`)
+
+The `bots` plugin (`0.1.0`, `smode-index: false`, ADR-0008) ships five lean skills for an autonomous 5-bot company operating on Orca Bots with high autonomy (two-way doors execute autonomously; only 4 Red Zones, deadlocks, and missing Dev keys escalate via `Needs you`) and zero cross-bot shared-memory sync. Install each skill **per Orca Bot only** inside `~/.orca/bots/<bot>/` via `npx skills add sanphandinh/skills -p -a universal --skill <bot> -y` (pinning SHA-256 content hashes in `skills-lock.json` for `npx skills check -p` / `npx skills update -p` and optional Git tag/ref pinning; never `-g` on coding or multi-bot machines; see [PLATFORMS.md](PLATFORMS.md#orca-bots-bots-plugin-adr-0008)):
+
+- `eng-lead`: coordinates all software projects directly via `core`/`software` (`smode` playbooks, zero dependency on `factory`) in isolated Git worktrees — discovering registered repos live via `orca repo list`, autonomously onboarding trusted-org repos (`gh repo clone` + `orca repo add`), proactively bootstrapping missing `docs/agents/verify.md` / `AGENTS.md` via `smode` `setup`, running Blind Review (`smode` `review`) + default-on fail-closed Risk-Based Auto-Merge (`--match-head-commit`), Spec/Prototype cycles for `ops-chief` (max 2 rounds), and isolated synthetic-data dev servers for `brand-marketing` (enforced 2h TTL).
+- `ops-chief`: business brain owning the business project portfolio (`owner/repo`, priority rank, revenue/business goals) in `memory/north-star.md`, running market/revenue research, evaluating Specs/Prototypes, delegating via Orca `handoff` messages, and delivering an honest Daily Autonomy Digest.
+- `brand-marketing`: brand image (`memory/brand.md`), product demo videos (using temporary synthetic demo servers from `eng-lead`), SEO blogs, and social content (`memory/content-calendar.md`).
+- `growth-support`: FAQ/support (`memory/faq.md`), private security-vulnerability intake, deduplicated reproducible bug handoffs to `eng-lead`, customer pain-point insights to `ops-chief`, and user stories to `brand-marketing`.
+- `watchdog`: read-only 24/7 monitoring, two-layer alert deduplication (Orca native webhook `subject-from` filter + Orca Items and `memory/incidents.md`), max-1 Auto-Revert PR triggers to `eng-lead`, cost anomaly reports to `ops-chief`, and urgent P0 owner escalations.
+
 ## Work on this repo
 
 ```bash
@@ -31,6 +41,10 @@ npm run upstream -- status
 Run `npm run index` after adding, removing or renaming a skill, when `npm run validate` reports "skills index is stale; run `npm run index`": it regenerates the `skills-index.md` of every mode skill.
 
 ## Release notes
+
+### bots 0.1.0 (ADR-0008)
+
+- **New `bots` shared plugin.** Ships `eng-lead`, `ops-chief`, `brand-marketing`, `growth-support`, and `watchdog` for the Lean 5-Bot Autonomous Company model, with synchronized manifests for Claude Code, Cursor, and Antigravity, plus concise `SOUL.md`, `north-star.md`, Risk-Based Auto-Merge Gate, and Marketing Dev-Server references.
 
 ### software 0.13.0 (ADR-0007)
 

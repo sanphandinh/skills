@@ -163,7 +163,7 @@ function inToolMappingDir(file) {
 // skill that lives in another plugin (installed plugins are separate folders).
 export function renderSkillsIndex(root, catalog = loadCatalog(root)) {
   const rows = listSkills(root, catalog)
-    .filter((s) => s.platform === "shared")
+    .filter((s) => s.platform === "shared" && catalog.plugins[s.plugin]?.["smode-index"] !== false)
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((s) => `- ${s.name}: ${s.plugin}`);
   return [
@@ -207,8 +207,11 @@ export function validate(root) {
   const seen = new Map();
   const add = (file, msg) => issues.push({ file: path.relative(root, file), msg });
 
-  for (const plugin of Object.keys(catalog.plugins)) {
+  for (const [plugin, info] of Object.entries(catalog.plugins)) {
     if (!fs.existsSync(path.join(root, "plugins", plugin))) add(path.join(root, "catalog.yaml"), `plugin "${plugin}" has no folder under plugins/`);
+    if (info?.["smode-index"] !== undefined && typeof info["smode-index"] !== "boolean") {
+      add(path.join(root, "catalog.yaml"), `plugin "${plugin}" smode-index must be a boolean`);
+    }
   }
 
   // This repository's own ADRs. An installed skill runs in another project, whose
@@ -264,8 +267,9 @@ export function validate(root) {
   }
 
   // Mode skills: the skills index matches the repository, and every skill and
-  // playbook their prose names exists.
+  // playbook their prose names exists (and is indexed for mode skills).
   const index = renderSkillsIndex(root, catalog);
+  const indexedNames = new Set(skills.filter((s) => s.platform === "shared" && catalog.plugins[s.plugin]?.["smode-index"] !== false).map((s) => s.name));
   for (const mode of modeSkills(root, catalog)) {
     const indexFile = path.join(mode.dir, SKILLS_INDEX);
     if (!fs.existsSync(indexFile)) add(indexFile, "mode skill has no skills index; run `npm run index`");
@@ -278,6 +282,7 @@ export function validate(root) {
           const where = `${path.join(mode.dir, file)}:${i + 1}`;
           for (const m of line.matchAll(/`([a-z][a-z0-9-]*)` skills?\b/g)) {
             if (!names.has(m[1])) add(where, `names skill "${m[1]}", which does not exist`);
+            else if (!indexedNames.has(m[1])) add(where, `names skill "${m[1]}", which is excluded from the mode skills index (smode-index: false)`);
           }
           for (const m of line.matchAll(/`([a-z][a-z0-9-]*)` playbooks?\b/g)) {
             if (!playbooks.has(m[1])) add(where, `names playbook "${m[1]}", which has no file in playbooks/`);
