@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review</title>
+<!-- Change only the JSON block below, and html lang. Write "<" inside it as \u003c. -->
+<script type="application/json" id="data">
+{
+  "slug": "example-posts",
+  "round": 1,
+  "about": {
+    "Written by": "brand-marketing, 1 January 2026",
+    "Urgent": "Post 1, planned for tomorrow",
+    "Decisions": "1. Can the posts go out?  2. Does the schedule suit you?",
+    "My opinion": "Approve Post 1 now; Post 2 can wait."
+  },
+  "changes": [],
+  "sections": [
+    {
+      "id": "Post 1", "title": "Example title", "group": "Posts",
+      "lines": [
+        { "text": "Image: post-1.png, shown on the image page", "aside": true },
+        { "text": "First paragraph of the post." }
+      ]
+    },
+    {
+      "id": "Video 1", "title": "Example script", "group": "Videos",
+      "lines": [{ "label": "0-3 s, screen: home page", "text": "Spoken line." }]
+    }
+  ],
+  "ui": {
+    "help": "Tap a line to comment, or tap Approve on a section. Then copy the summary at the end and paste it into this chat.",
+    "changes": "Changed since the last round",
+    "approve": "Approve",
+    "approved": "Approved ✓",
+    "comment": "Your comment on this line",
+    "summary": "Your review",
+    "empty": "No comments yet.",
+    "copy": "Copy summary",
+    "copied": "Copied. Paste it into the chat.",
+    "manual": "Text selected. Choose Copy, then paste it into the chat.",
+    "heading": "My review of",
+    "roundWord": "round",
+    "lineWord": "line",
+    "approvedWord": "approved"
+  }
+}
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 var(--font-sans,system-ui,sans-serif);color:var(--foreground,#171717);background:transparent;overflow-wrap:anywhere}
+button,textarea{font:inherit;color:inherit}
+.muted{color:var(--muted-foreground,#666);font-size:14px}
+dl{margin:0 0 12px}dt{font-weight:600}dd{margin:0 0 8px;white-space:pre-line}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav:empty{display:none}
+.btn{min-height:44px;padding:8px 14px;border:1px solid var(--border,#ddd);border-radius:var(--radius,8px);background:var(--background,#fff);color:var(--foreground,#171717);cursor:pointer;flex:none}
+.btn[aria-pressed=true],.main{background:var(--primary,#171717);color:var(--primary-foreground,#fff);border-color:transparent}
+.btn:focus-visible,.line:focus-visible,textarea:focus-visible{outline:2px solid var(--ring,#888);outline-offset:1px}
+section{margin:0 0 24px}[hidden]{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border,#ddd);padding-bottom:6px;margin-bottom:4px}
+h2{font-size:17px;margin:0;min-width:0}
+.line{display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px;width:100%;min-height:44px;padding:8px 4px;text-align:left;border:0;border-radius:6px;background:none;cursor:pointer;white-space:pre-line}
+.line.noted{background:var(--secondary,#eee);color:var(--secondary-foreground,#171717)}
+@media(hover:hover){.line:hover{background:var(--accent,#f3f3f3);color:var(--accent-foreground,#171717)}}
+.line .muted{display:block}
+textarea{display:block;width:100%;min-height:72px;margin:4px 0 10px;padding:8px;border:1px solid var(--input,#ccc);border-radius:var(--radius,8px);background:var(--background,#fff);color:var(--foreground,#171717);resize:vertical}
+#out{min-height:130px}
+</style>
+</head>
+<body>
+<p class="muted" id="help"></p>
+<dl id="about"></dl>
+<div id="changes"></div>
+<nav id="tabs"></nav>
+<main id="view"></main>
+<h2 id="sumhead"></h2>
+<textarea id="out" readonly aria-labelledby="sumhead"></textarea>
+<button class="btn main" id="copy"></button>
+<p class="muted" id="status" role="status"></p>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent), U = D.ui;
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+// Keyed by round, so an old approval never carries over to changed text.
+const KEY = 'review:' + D.slug + ':' + D.round;
+let S = { notes: {}, ok: {} };
+try { S = JSON.parse(localStorage.getItem(KEY)) || S; } catch {}
+
+function update() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+  const rows = [];
+  for (const s of D.sections) {
+    if (S.ok[s.id]) rows.push(`${s.id}: ${U.approvedWord}`);
+    s.lines.forEach((l, i) => {
+      const note = (S.notes[s.id + '.' + i] || '').trim();
+      const quote = l.text.length > 60 ? l.text.slice(0, 60) + '…' : l.text;
+      if (note) rows.push(`${s.id}, ${U.lineWord} ${i + 1} "${quote}": ${note}`);
+    });
+  }
+  $('out').value = rows.length ? `${U.heading} ${D.slug}, ${U.roundWord} ${D.round}:\n` + rows.map(r => '- ' + r).join('\n') : '';
+  $('status').textContent = '';
+}
+
+document.title = D.slug;
+$('help').textContent = U.help;
+$('sumhead').textContent = U.summary;
+$('out').placeholder = U.empty;
+$('copy').textContent = U.copy;
+for (const [k, v] of Object.entries(D.about)) $('about').append(el('dt', '', k), el('dd', '', v));
+if (D.changes.length) {
+  const ul = el('ul');
+  D.changes.forEach(c => ul.append(el('li', '', c)));
+  $('changes').append(el('h2', '', U.changes), ul);
+}
+
+for (const s of D.sections) {
+  const box = el('section'), head = el('header'), ok = el('button', 'btn');
+  box.dataset.group = s.group || '';
+  const paint = () => { ok.textContent = S.ok[s.id] ? U.approved : U.approve; ok.setAttribute('aria-pressed', !!S.ok[s.id]); };
+  ok.onclick = () => { S.ok[s.id] = !S.ok[s.id]; paint(); update(); };
+  ok.setAttribute('aria-describedby', 'h-' + D.sections.indexOf(s));
+  paint();
+  const h = el('h2', '', `${s.id}: ${s.title}`);
+  h.id = 'h-' + D.sections.indexOf(s);
+  head.append(h, ok);
+  box.append(head);
+  s.lines.forEach((l, i) => {
+    const id = s.id + '.' + i, line = el('button', 'line'), body = el('span'), note = el('textarea');
+    if (l.label) body.append(el('span', 'muted', l.label));
+    body.append(el('span', l.aside ? 'muted' : '', l.text));
+    line.append(el('span', 'muted', i + 1), body);
+    note.value = S.notes[id] || '';
+    note.placeholder = U.comment;
+    note.setAttribute('aria-label', `${U.comment}: ${s.id}, ${i + 1}`);
+    note.hidden = !note.value;
+    line.classList.toggle('noted', !!note.value);
+    line.setAttribute('aria-expanded', !note.hidden);
+    line.onclick = () => {
+      note.hidden = !note.hidden && !note.value;
+      line.setAttribute('aria-expanded', !note.hidden);
+      if (!note.hidden) note.focus();
+    };
+    note.oninput = () => {
+      if (note.value) S.notes[id] = note.value; else delete S.notes[id];
+      line.classList.toggle('noted', !!note.value);
+      update();
+    };
+    box.append(line, note);
+  });
+  $('view').append(box);
+}
+
+const groups = [...new Set(D.sections.map(s => s.group || ''))];
+function show(g) {
+  document.querySelectorAll('section').forEach(s => { s.hidden = s.dataset.group !== g; });
+  [...$('tabs').children].forEach((b, i) => b.setAttribute('aria-pressed', groups[i] === g));
+}
+if (groups.length > 1) groups.forEach(g => { const b = el('button', 'btn', g); b.onclick = () => show(g); $('tabs').append(b); });
+show(groups[0]);
+
+$('copy').onclick = async () => {
+  const o = $('out');
+  if (!o.value) { $('status').textContent = U.empty; return; }
+  let done = false;
+  try { await navigator.clipboard.writeText(o.value); done = true; } catch {}
+  if (!done) {
+    o.focus();
+    o.setSelectionRange(0, o.value.length);
+    try { done = document.execCommand('copy'); } catch {}
+  }
+  $('status').textContent = done ? U.copied : U.manual;
+};
+update();
+</script>
+</body>
+</html>
