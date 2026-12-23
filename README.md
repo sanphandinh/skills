@@ -19,13 +19,13 @@ In between, the `factory` skill runs inside an agent manager (T3 Code): a watche
 
 ## Autonomous bots (`bots`)
 
-The `bots` plugin (`0.1.0`, `smode-index: false`, ADR-0008) ships five lean skills for an autonomous 5-bot company operating on Orca Bots with high autonomy (two-way doors execute autonomously; only Red Zones (for `eng-lead`, lane 3 of its merge gate), deadlocks, missing Dev keys, missing goals, drafts that need approval, and, without `eng-lead`, a P1 bug or a regression escalate via `Needs you`) and zero cross-bot shared-memory sync. Install each skill **per Orca Bot only** inside `~/.orca/bots/<bot>/` via `npx skills add sanphandinh/skills -p -a universal --skill <bot> -y` (pinning SHA-256 content hashes in `skills-lock.json` for `npx skills check -p` / `npx skills update -p` and optional Git tag/ref pinning; never `-g` on coding or multi-bot machines; see [PLATFORMS.md](PLATFORMS.md#orca-bots-bots-plugin-adr-0008)):
+The `bots` plugin (`0.2.0`, `smode-index: false`, ADR-0008) ships five lean skills for an autonomous 5-bot company operating on Orca Bots with high autonomy (two-way doors execute autonomously; only Red Zones (for `eng-lead`, lane 3 of its merge gate), deadlocks, missing Dev keys, missing goals, drafts that need approval, and, without `eng-lead`, a P1 bug or a regression go to the owner, and only through `ops-chief`) and zero cross-bot shared-memory sync. Install each skill **per Orca Bot only** inside `~/.orca/bots/<bot>/` via `npx skills add sanphandinh/skills -p -a universal --skill <bot> -y` (pinning SHA-256 content hashes in `skills-lock.json` for `npx skills check -p` / `npx skills update -p` and optional Git tag/ref pinning; never `-g` on coding or multi-bot machines; see [PLATFORMS.md](PLATFORMS.md#orca-bots-bots-plugin-adr-0008)):
 
 - `eng-lead`: coordinates all software projects directly via `core`/`software` (`smode` playbooks, zero dependency on `factory`) in isolated Git worktrees — discovering registered repos live via `orca repo list`, autonomously onboarding trusted-org repos (`gh repo clone` + `orca repo add`), proactively bootstrapping missing `docs/agents/verify.md` / `AGENTS.md` via `smode` `setup`, running Blind Review (`smode` `review`) + a three-lane merge gate (auto, auto with a security review, ask the owner; `--match-head-commit`), Spec/Prototype cycles for `ops-chief` (max 2 rounds), and isolated synthetic-data dev servers for `brand-marketing` (enforced 2h TTL).
-- `ops-chief`: business brain owning the business project portfolio (`owner/repo`, priority rank, revenue/business goals) in `memory/north-star.md`, running market/revenue research, evaluating Specs/Prototypes, delegating via Orca `handoff` messages, and delivering an honest Daily Autonomy Digest.
+- `ops-chief`: business brain owning the business project portfolio (`owner/repo`, priority rank, revenue/business goals) in `memory/north-star.md`, running market/revenue research, evaluating Specs/Prototypes, delegating via Orca `handoff` messages, delivering an honest Daily Autonomy Digest, and acting as the owner's one contact: it asks the other bots' questions and keeps long material on one review page (`review/<slug>.md`).
 - `brand-marketing`: brand image (`memory/brand.md`), product demo videos (using temporary synthetic demo servers from `eng-lead`), SEO blogs, and social content (`memory/content-calendar.md`).
 - `growth-support`: FAQ/support (`memory/faq.md`), private security-vulnerability intake, deduplicated reproducible bug handoffs to `eng-lead`, customer pain-point insights to `ops-chief`, and user stories to `brand-marketing`.
-- `watchdog`: read-only 24/7 monitoring, two-layer alert deduplication (Orca native webhook `subject-from` filter + Orca Items and `memory/incidents.md`), max-1 Auto-Revert PR triggers to `eng-lead`, cost anomaly reports to `ops-chief`, and urgent P0 owner escalations.
+- `watchdog`: read-only 24/7 monitoring, two-layer alert deduplication (Orca native webhook `subject-from` filter + Orca Items and `memory/incidents.md`), max-1 Auto-Revert PR triggers to `eng-lead`, cost anomaly reports to `ops-chief`, and urgent P0 questions through `ops-chief`, with a direct fallback after 10 minutes.
 
 ## Work on this repo
 
@@ -41,6 +41,12 @@ npm run upstream -- status
 Run `npm run index` after adding, removing or renaming a skill, when `npm run validate` reports "skills index is stale; run `npm run index`": it regenerates the `skills-index.md` of every mode skill.
 
 ## Release notes
+
+### bots 0.2.0 (ADR-0008)
+
+- **One contact.** Only `ops-chief` asks the owner. The other four send it their questions and wait. An owner-only approval counts only when the asking bot itself reads the owner's answer on the `ops-chief` Item. `watchdog` (P0 list) and `growth-support` (active leak or takeover) ask directly if `ops-chief` has not asked within 10 minutes.
+- **Review page.** `ops-chief` keeps one Markdown file per deliverable, `review/<slug>.md`, where the owner reads long material and leaves notes.
+- **Existing bots:** update each bot's skill, and replace the "Escalate to the owner" line in its `SOUL.md` with the one in `references/soul-template.md`. Questions already open stay where they are until answered.
 
 ### bots 0.1.0 (ADR-0008)
 
