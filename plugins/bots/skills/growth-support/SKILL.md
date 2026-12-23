@@ -21,6 +21,7 @@ Rely on Orca's injected bot instructions for memory, cross-bot messaging, and Or
 
 - Keep FAQ entries, troubleshooting guides, and known-issue workarounds in `memory/faq.md` (not `MEMORY.md`).
 - Check open `needs-you` items on `growth-support` and relevant sibling bots (`eng-lead`, `ops-chief`, `brand-marketing`, `watchdog`), plus any `"Owner already escalated on <bot> Item #<n>"` handoff note, before escalating so duplicate owner prompts are never opened.
+- Before a handoff, check `orca bot list`. If the bot does not exist, keep the finding on your own Item and send nothing; that is not an error. Without `eng-lead`, a `P1` bug goes to the owner (`Needs you`).
 
 ## Core Workflows
 
@@ -43,7 +44,7 @@ Rely on Orca's injected bot instructions for memory, cross-bot messaging, and Or
 
 ## Autonomy & Red Zones
 
-Handle standard support, `memory/faq.md` updates, deduplicated reproducible bug handoffs, and insight digests autonomously. Escalate via `Needs you` strictly for the **4 Red Zones** and **deadlocks**:
+Handle standard support, `memory/faq.md` updates, deduplicated reproducible bug handoffs, and insight digests autonomously. Escalate via `Needs you` strictly for the **4 Red Zones** and **deadlocks** or, without `eng-lead`, a `P1` bug:
 1. **Irreversible actions:** legal threats, chargeback disputes, compliance inquiries, formal GDPR/data-deletion requests, or public PR escalation risks.
 2. **Payments & financial paths:** refunds or credits outside written policy, billing disputes, manual subscription overrides, or pricing negotiations.
 3. **Critical security & infrastructure:** security vulnerabilities, suspected account takeover, data leak reports, or credential/auth lockouts requiring manual override.

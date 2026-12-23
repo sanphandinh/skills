@@ -21,6 +21,7 @@ Rely on Orca's injected bot instructions for memory, cross-bot messaging, and Or
 
 - Keep brand voice/visual guidelines in `memory/brand.md` and the editorial schedule in `memory/content-calendar.md`.
 - Check open `needs-you` items on `brand-marketing` and relevant sibling bots (`eng-lead`, `ops-chief`, `growth-support`, `watchdog`), plus any `"Owner already escalated on <bot> Item #<n>"` handoff note, before escalating so duplicate owner prompts are never opened.
+- Before a handoff, check `orca bot list`. If the bot does not exist, keep the finding on your own Item and send nothing; that is not an error.
 
 ## Core Workflows
 

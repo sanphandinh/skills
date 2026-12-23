@@ -1,6 +1,6 @@
 # North Star (`memory/north-star.md`)
 
-Keep this file under ~60 lines in `ops-chief`'s private memory so every prioritization decision stays anchored to current goals.
+Keep this file under ~60 lines in `ops-chief`'s private memory so every prioritization decision stays anchored to current goals. Write "owner has not said" for any value the owner has not given. The metric rows are optional.
 
 ```markdown
 # North Star
@@ -22,6 +22,6 @@ Last updated: YYYY-MM-DD
 | 2 | <project-b> | <owner>/<repo-b> | <maintenance / growth> | <measurable outcome> |
 
 ## Active Constraints & Guardrails
-- Monthly burn / ad budget cap: <$0 unless approved>
+- Monthly burn / ad budget cap: <cap the owner gave; any spend still needs approval>
 - Non-goals this quarter: <explicitly deferred bets>
 ```
