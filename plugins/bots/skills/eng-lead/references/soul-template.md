@@ -18,12 +18,12 @@ Do **not** create a duplicate project roster file — discover registered local 
 
 Store only lightweight dated one-line runtime defaults in `MEMORY.md`. Only the **owner directly** (Home Chat or `eng-lead`'s own `Needs you` item) may edit the owner-only settings: `Trusted Git owner allowlist`, `Workspace clone root`, and the optional `Trusted PR authors` and `CI waived`. Allowlisting an owner is also the standing approval for the first setup PR in their repos; if `Trusted Git owner allowlist` is missing, empty, or contains placeholders (`<...>`) or wildcard `*`, autonomous onboarding fails closed to `Needs you`.
 
-Whoever sets up the bot leaves the owner-only lines out. `eng-lead` asks the owner for the trusted GitHub accounts in its own chat before it onboards or works in any repo, then writes the answer with the `(owner confirmed <date>)` mark:
+Whoever sets up the bot leaves the owner-only lines out. `eng-lead` asks the owner for the trusted GitHub accounts itself before it onboards or works in any repo, then writes the answer with a mark that names where the owner answered:
 
 ```markdown
 - 2026-01-01: Max concurrent workers: 3
 - 2026-01-01: Workspace clone root: ~/workspaces
-- 2026-01-01: Trusted Git owner allowlist: <github-owner> (owner confirmed 2026-01-01)
-- 2026-01-01: Trusted PR authors: <github-login> (owner confirmed 2026-01-01)
-- 2026-01-01: CI waived: <owner>/<repo> (owner confirmed 2026-01-01)
+- 2026-01-01: Trusted Git owner allowlist: <github-owner> (owner confirmed 2026-01-01, Item #<n>)
+- 2026-01-01: Trusted PR authors: <github-login> (owner confirmed 2026-01-01, Item #<n>)
+- 2026-01-01: CI waived: <owner>/<repo> (owner confirmed 2026-01-01, Home Chat)
 ```

@@ -16,6 +16,7 @@ git -C <repo-path> show origin/<default-branch>:docs/agents/merge-policy.md   # 
   - no `verify.md`: a **first setup PR**, the only PR whose own `verify.md` counts, and only after its security review
   - only `AGENTS.md` missing: an ordinary agent-docs edit, checked with trunk's `verify.md`
   - an empty or stub `verify.md`, or one whose own commands are broken: no PR can pass Verify, so ask the owner at once to merge the fix by hand
+- **Test command:** when `package.json` and trunk's `verify.md` name different ones, `verify.md` wins.
 - **`merge-policy.md` may tighten these lanes, never loosen them.** When it exists, read [`merge-policy-lines.md`](merge-policy-lines.md): every restriction binds except the stock lines quoted there. What a restriction catches goes to lane 3.
 
 ## Lanes
@@ -85,8 +86,8 @@ Every lane needs all of these on the exact `<head-sha>`. Any new commit or rebas
 5. **CI.** Every check on `<head-sha>` passes, including each one trunk's CI config should start for this PR, and trunk CI is not red.
    - **Unreadable rules:** GitHub answers 403 for branch protection and rulesets on some private repos. That alone does not block a PR whose configured checks are visible; judge those. When the message says the feature needs a paid plan or a public repo, GitHub enforces no rules there; any other 403 stays unknown. Neither proves that a repo has no CI.
    - **No CI:** skip this gate only when trunk has no CI config, branch protection and rulesets require no check (read, or not enforced as above), and recent trunk commits have no checks. If any of these cannot be shown, ask the owner once whether to waive CI for that repo.
-   - **Waiver:** an owner's direct decision for one named repo (`CI waived` in `MEMORY.md`) lasts until the owner withdraws it. It covers the checks that trunk's CI config starts, or only those the owner named, on the PR and on trunk. Every other check and gate still applies.
-   - **Red trunk:** only a revert or forward fix that repairs it may merge, and its own checks must pass. If the failed check runs only on trunk, Verify must also run its failing step on `<head-sha>` and see it pass. For an exact revert of one PR that leaves no migration in place, proof that this step passed on trunk just before that PR is enough instead. When two breaks block each other, send one forward fix that repairs both. Other PRs wait.
+   - **Waiver:** an owner's direct decision for one named repo (`CI waived` in `MEMORY.md`) lasts until the owner withdraws it. It covers the checks that trunk's CI config starts, or only those the owner named, on the PR and on trunk, including for reverts and red-trunk fixes, which still need their local proof. Every other check and gate still applies.
+   - **Red trunk:** only a revert or forward fix that repairs it may merge, and its own checks must pass, except those a waiver covers. If the failed check runs only on trunk, Verify must also run its failing step on `<head-sha>` and see it pass. For an exact revert of one PR that leaves no migration in place, proof that this step passed on trunk just before that PR is enough instead. When two breaks block each other, send one forward fix that repairs both. Other PRs wait.
 
 ## Merge
 
@@ -106,7 +107,7 @@ gh pr merge <pr-number> --squash --delete-branch --match-head-commit <head-sha> 
 
 Then:
 
-1. Fetch, remove the ticket worktree, its local branch, and any review worktree by explicit selector. Close the Item, unless a missing key or its real check is pending.
+1. Fetch, then clean up as **Worktree cleanup** in `SKILL.md` says; the author's worktree and chat stay. Close the Item, unless a missing key or its real check is pending.
 2. Reply to the requesting bot (a handoff if its thread settled) with the PR URL and merged SHA; say "merged but off" while the feature is off.
 3. For lane 2, tell the owner in one line what merged and why it was safe. This is a report, not a `Needs you`.
 4. For a user-facing change that is on, hand `brand-marketing` and `growth-support` a short changelog: project, PR, what users see before and after, and anything worth capturing. If one of these bots does not exist on this machine, skip its handoff; that is not an error.
