@@ -1,7 +1,7 @@
 # Platforms
 
-This repo ships two shared plugins, `core` and `software`, to four harnesses:
-Claude Code, OpenCode, Antigravity and Cursor (ADR-0006). Each installs them
+This repo ships three shared plugins, `core`, `software` and `bots`, to four harnesses:
+Claude Code, OpenCode, Antigravity and Cursor (ADR-0006), plus per-bot `skills/` installs for Orca Bots (ADR-0008). Each installs them
 with what its maker ships; nothing is copied into projects by a script of ours.
 
 | | Claude Code | Cursor | Antigravity | OpenCode |
@@ -48,7 +48,7 @@ claude plugin install core@sanphan-skills --scope project
 claude plugin install software@sanphan-skills --scope project
 ```
 
-Commit `.claude/settings.json`; teammates run the install commands once.
+Commit `.claude/settings.json`; teammates run the install commands once. Do **not** install `bots@sanphan-skills` globally (`--scope user`) on coding or multi-bot machines — model-invoked bot skills would pollute coding workspaces and sibling bots; install each bot's single skill per Orca Bot instead (see **Orca Bots** below).
 
 ### Cursor (not yet installed by hand)
 
@@ -70,12 +70,13 @@ agy plugin install ~/src/sanphan-skills/plugins/software
 
 `agy plugin validate --strict <folder>` checks a manifest, and `agy plugin list`
 shows what is installed. Installed plugins live in `~/.gemini/config/plugins/`
-and load in every workspace.
+and load in every workspace. Do **not** run `agy plugin install ~/src/sanphan-skills/plugins/bots` on a coding or multi-bot machine: because `~/.gemini/config/plugins/` loads everywhere, all five model-invoked bot skills would pollute coding workspaces and sibling bots. Install `bots` per Orca Bot only (see **Orca Bots** below).
 
 ### OpenCode, and any harness without plugins
 
 ```bash
-npx skills add sanphandinh/skills --skill '*' -a opencode
+# Every core and software skill; the exclusions keep the model-invoked `bots` skills out.
+npx skills add sanphandinh/skills --skill '*' --exclude eng-lead ops-chief brand-marketing growth-support watchdog -a opencode
 ```
 
 `-a opencode`, `-a cursor` and `-a antigravity` all write `.agents/skills/`
@@ -87,6 +88,36 @@ name (its **Running a skill by name**), next to its own folder first.
 
 Then, on any harness, run smode's `setup` playbook ("smode setup"): it writes
 the project's agent docs and its `### Entry point` rule.
+
+### Orca Bots (`bots` plugin, ADR-0008)
+
+Install **only** each bot's own skill inside `~/.orca/bots/<bot>/` using `npx skills` (versioned per-bot install) rather than manual copy-paste. `npx skills` writes a local `skills-lock.json` that pins SHA-256 content hashes (`computedHash`) for each installed skill, supports `npx skills check -p` and `npx skills update -p`, and supports Git tag/ref pinning (`sanphandinh/skills#<tag>` or `https://github.com/sanphandinh/skills/tree/<tag>`). Orca pre-creates `.agents/skills` and `.claude/skills` symlinks pointing into each bot's `skills/` directory, so running with `-p -a universal` lands the skill cleanly in `~/.orca/bots/<bot>/skills/<bot>` without touching unrelated bots or coding workspaces:
+
+```bash
+# Example for eng-lead (repeat per bot: ops-chief, brand-marketing, growth-support, watchdog)
+# Recommended for production bots: pin a specific Git tag or commit SHA instead of tracking main
+cd ~/.orca/bots/eng-lead
+npx skills add sanphandinh/skills#<tag-or-sha> -p -a universal --skill eng-lead -y
+
+# Or track main during active rollout:
+# npx skills add sanphandinh/skills -p -a universal --skill eng-lead -y
+
+# ops-chief also uses the `research` skill (include it too if `core` is not installed globally)
+cd ~/.orca/bots/ops-chief
+npx skills add sanphandinh/skills#<tag-or-sha> -p -a universal --skill ops-chief --skill research -y
+
+# Inspect upstream changes first, then update interactively (omit -y on production bots)
+npx skills check -p
+npx skills update -p
+```
+
+Follow three strict guardrails when installing `bots`:
+
+1. **Never install `bots` globally:** Never use `-g` / `--global` (nor `claude plugin install bots@sanphan-skills --scope user`, `agy plugin install .../plugins/bots`, or `npx skills add ... --skill '*'`) on coding or multi-bot machines — model-invoked bot skills would pollute non-bot coding workspaces and sibling bots.
+2. **Never overwrite or break Orca's `.agents/skills` or `.claude/skills` symlinks:** Always pass `-p -a universal` inside `~/.orca/bots/<bot>/`. `-a universal` writes into the canonical `.agents/skills` path (following Orca's symlink into `skills/<bot>`), preserves both `.agents/skills` and `.claude/skills`, avoids `-a '*'` (which creates extra unused agent directories), and avoids `-a claude-code` (non-canonical path). Use a direct symlink from a local checkout (`ln -s ~/src/sanphan-skills/plugins/bots/skills/<bot> ~/.orca/bots/<bot>/skills/<bot>`) **only** during local development/authoring of this repository.
+3. **Keep `core` and `software` installed globally or via project plugins:** Workers spawned by `eng-lead` in project Git worktrees rely on `smode` and its playbooks (reading each repo's `<repo>/docs/agents/`), without copying skills into project repos.
+
+**Orca-managed bot home files:** Never manually edit `~/.orca/bots/<bot>/AGENTS.md`, `CLAUDE.md`, or `bot.json` — Orca regenerates and overwrites those files automatically. Put persona boundaries in `~/.orca/bots/<bot>/SOUL.md` (using that skill's `references/soul-template.md`), bot workflows in `skills/<bot>/SKILL.md`, structured/mutable state in `memory/<topic>.md`, and dated one-line durable facts (or lightweight runtime defaults) only in `MEMORY.md` (removing or replacing lines via `orca bot memory forget --fact '<its words>'`).
 
 ## Running the factory
 
