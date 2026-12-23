@@ -110,7 +110,7 @@ Then:
 1. Fetch, then clean up as **Worktree cleanup** in `SKILL.md` says; the author's worktree and chat stay. Close the Item, unless a missing key or its real check is pending.
 2. Reply to the requesting bot (a handoff if its thread settled) with the PR URL and merged SHA; say "merged but off" while the feature is off.
 3. For lane 2, tell the owner in one line what merged and why it was safe. This is a report, not a `Needs you`.
-4. For a user-facing change that is on, hand `brand-marketing` and `growth-support` a short changelog: project, PR, what users see before and after, and anything worth capturing. If one of these bots does not exist on this machine, skip its handoff; that is not an error.
+4. For a user-facing change that is on, hand `brand-marketing` and `growth-support` a short changelog: project, PR, what users see before and after, and anything worth capturing. For the bot that already gets the reply in step 2, put the changelog in that reply. If one of these bots does not exist on this machine, skip its handoff; that is not an error.
 
 ## Asking the Owner
 
