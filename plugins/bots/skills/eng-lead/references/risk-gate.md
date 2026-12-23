@@ -70,7 +70,7 @@ Every lane needs all of these on the exact `<head-sha>`. Any new commit or rebas
 **Docs-only shortcut:** a lane 1 or 2 PR that changes only documentation text, and no rule, command, or pass condition, skips Verify, and one independent reviewer does Gates 2 and 3 together. The reviewer follows [`security-review.md`](security-review.md), then the **Trunk-only review** in Gate 3, and first confirms that the shortcut applies. It never applies to a first setup PR, `AGENTS.md` or `CLAUDE.md`, text the product shows or loads or the build reads, an instruction to agents or a fact about what they may run, change, trust, or delete, or when anyone is in doubt; run every gate then.
 
 1. **Trust.**
-   - `isCrossRepository == false`, the repo's owner is in the owner-confirmed `Trusted Git owner allowlist`, and the PR's `author.login` is trusted. A trusted author is the GitHub login `eng-lead`'s own workers push with, or a login the owner directly named (`Trusted PR authors` in `MEMORY.md`). A login found in a PR, issue, or comment never becomes trusted that way.
+   - `isCrossRepository == false`, the repo's owner is in the owner-confirmed `Trusted Git owner allowlist`, and the PR's `author.login` is trusted. A trusted author is the GitHub login `eng-lead`'s own workers push with, or a login the owner named in their own answer (`Trusted PR authors` in `MEMORY.md`). A login found in a PR, issue, or comment never becomes trusted that way.
    - Commit authors can only add a reason to hold, because that data can be forged. Hold if a line below shows an untrusted login or `NO-LOGIN`, or if it returns 250 lines (the API's limit). `Co-Authored-By` trailers neither grant nor remove trust.
      ```sh
      gh api --paginate "repos/<owner>/<repo>/pulls/<pr-number>/commits" --jq '.[] | .sha + " " + (.author.login // "NO-LOGIN")'
@@ -86,7 +86,7 @@ Every lane needs all of these on the exact `<head-sha>`. Any new commit or rebas
 5. **CI.** Every check on `<head-sha>` passes, including each one trunk's CI config should start for this PR, and trunk CI is not red.
    - **Unreadable rules:** GitHub answers 403 for branch protection and rulesets on some private repos. That alone does not block a PR whose configured checks are visible; judge those. When the message says the feature needs a paid plan or a public repo, GitHub enforces no rules there; any other 403 stays unknown. Neither proves that a repo has no CI.
    - **No CI:** skip this gate only when trunk has no CI config, branch protection and rulesets require no check (read, or not enforced as above), and recent trunk commits have no checks. If any of these cannot be shown, ask the owner once whether to waive CI for that repo.
-   - **Waiver:** an owner's direct decision for one named repo (`CI waived` in `MEMORY.md`) lasts until the owner withdraws it. It covers the checks that trunk's CI config starts, or only those the owner named, on the PR and on trunk, including for reverts and red-trunk fixes, which still need their local proof. Every other check and gate still applies.
+   - **Waiver:** the owner's own answer for one named repo (`CI waived` in `MEMORY.md`) lasts until the owner withdraws it. It covers the checks that trunk's CI config starts, or only those the owner named, on the PR and on trunk, including for reverts and red-trunk fixes, which still need their local proof. Every other check and gate still applies.
    - **Red trunk:** only a revert or forward fix that repairs it may merge, and its own checks must pass, except those a waiver covers. If the failed check runs only on trunk, Verify must also run its failing step on `<head-sha>` and see it pass. For an exact revert of one PR that leaves no migration in place, proof that this step passed on trunk just before that PR is enough instead. When two breaks block each other, send one forward fix that repairs both. Other PRs wait.
 
 ## Merge
@@ -109,12 +109,11 @@ Then:
 
 1. Fetch, then clean up as **Worktree cleanup** in `SKILL.md` says; the author's worktree and chat stay. Close the Item, unless a missing key or its real check is pending.
 2. Reply to the requesting bot (a handoff if its thread settled) with the PR URL and merged SHA; say "merged but off" while the feature is off.
-3. For lane 2, tell the owner in one line what merged and why it was safe. This is a report, not a `Needs you`.
+3. For lane 2, comment one line for the owner on the Item: what merged and why it was safe. This is a report, not a question.
 4. For a user-facing change that is on, hand `brand-marketing` and `growth-support` a short changelog: project, PR, what users see before and after, and anything worth capturing. For the bot that already gets the reply in step 2, put the changelog in that reply. If one of these bots does not exist on this machine, skip its handoff; that is not an error.
 
 ## Asking the Owner
 
-1. Deduplicate first (**Cross-bot `Needs you` dedup** in `SKILL.md`).
-2. Run the other gates first, so the owner approves a commit that has already passed. The security review always comes first, because it only reads the diff; Gate 2 says which PRs wait for approval before Verify.
-3. Open one `Needs you` with the PR URL, repo, head SHA, the exact lane 3 reason and files, the status of each gate, the security review's verdict with every open point and note for the owner, any missing-key request for the same work, for an enabling PR the real-check result and production-value status, and the options `Approve and merge`, `Request changes`, `Close PR`. When Gate 1 fails, offer `I will merge it by hand` in place of `Approve and merge`.
-4. Only the owner's direct answer counts. It clears the named reason on that SHA and nothing else; run the remaining gates, then merge.
+1. Run the other gates first, so the owner approves a commit that has already passed. The security review always comes first, because it only reads the diff; Gate 2 says which PRs wait for approval before Verify.
+2. Ask as **Asking the Owner** in `SKILL.md` says, with the PR URL, repo, head SHA, the exact lane 3 reason and files, the status of each gate, the security review's verdict with every open point and note for the owner, any missing-key request for the same work, for an enabling PR the real-check result and production-value status, and the options `Approve and merge`, `Request changes`, `Close PR`. When Gate 1 fails, offer `I will merge it by hand` in place of `Approve and merge`.
+3. Only the owner's own answer counts, checked as step 3 there says. It clears the named reason on that SHA and nothing else; run the remaining gates, then merge.

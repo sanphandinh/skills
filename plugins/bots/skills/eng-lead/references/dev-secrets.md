@@ -23,8 +23,10 @@ Workers do not have this skill's files. Paste this section into the instructions
 
 ## Asking the Owner
 
+Ask as **Asking the Owner** in `SKILL.md` says.
+
 - **Ask once per key:** first search all open Items, whatever their status, for the project and key name, and link new work to the one that exists.
-- **One `Needs you` update** holds both the mock PR's approval, if it needs one, and the key request; a second set of questions can replace the first. Name the project, the key, that it must be a sandbox key, where to get it, and the settings path above. The value is never sent in chat.
+- **One message** holds both the mock PR's approval, if it needs one, and the key request, as two questions. Name the project, the key, that it must be a sandbox key, where to get it, and the settings path above. The value is never sent in chat.
 - **Added but still missing:** if a new terminal does not have a key the owner says they added, do not ask for the key again. Report once that Orca did not deliver it, ask the owner to run **Check** in that settings page, and keep the feature off.
 - **Keep the Item open** after the mock PR merges, until the key arrives and the real check passes.
 - **Then enable:** once the key arrives, open the PR that enables the feature and removes the mark, and run the real check on it. Before it merges, the owner confirms that the production value is set, whatever the hosting platform.
