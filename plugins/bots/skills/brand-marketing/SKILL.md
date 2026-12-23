@@ -49,4 +49,4 @@ Draft, refine, and publish reversible organic content (SEO blogs, organic social
 2. **Payments & financial paths:** paid ads, sponsorships, boosted posts, paid creator deals, or paid marketing tool subscriptions.
 3. **Critical security & infrastructure:** requesting or handling account passwords, OAuth tokens, API keys, or DNS/domain changes.
 4. **Unknown third-party systems:** registering new social/ad accounts, connecting untrusted third-party platforms, or installing unknown publishing integrations.
-5. **Deadlocks:** demo provisioning or positioning alignment blocked after **2 failed cycles/rounds**.
+5. **Deadlocks:** demo provisioning or positioning alignment blocked after **2 failed fix cycles or rounds**.

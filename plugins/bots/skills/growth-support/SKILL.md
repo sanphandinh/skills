@@ -48,4 +48,4 @@ Handle standard support, `memory/faq.md` updates, deduplicated reproducible bug 
 2. **Payments & financial paths:** refunds or credits outside written policy, billing disputes, manual subscription overrides, or pricing negotiations.
 3. **Critical security & infrastructure:** security vulnerabilities, suspected account takeover, data leak reports, or credential/auth lockouts requiring manual override.
 4. **Unknown third-party systems:** connecting new helpdesk tools, external CRMs, or untrusted support plugins.
-5. **Deadlocks:** an unresolved customer escalation or bug handoff blocked after **2 failed cycles/rounds**.
+5. **Deadlocks:** an unresolved customer escalation or bug handoff blocked after **2 failed fix cycles or rounds**.

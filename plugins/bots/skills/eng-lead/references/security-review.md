@@ -5,7 +5,7 @@
 - this file, `risk-gate.md`, and `merge-policy-lines.md`, by absolute path or pasted
 - the repo, the PR number, `<head-sha>`, and trunk's name
 - the lane 2 kinds that matched, and any lane 3 reasons that go to the owner
-- for a revert or red-trunk fix: the PR being undone, and the failing CI run or the evidence of the production regression
+- for a revert, a forward fix in its place, or a red-trunk fix: the PR being undone or replaced, and the failing CI run, test command, or production signal to check
 - on a second round: the author's evidence for each open criterion
 
 Nothing else about why the change was made.
@@ -84,10 +84,28 @@ Also list, as notes for the owner, what callers must still handle, such as attem
 
 ## Reverts
 
-- It touches no migration or data. An added migration stays in place, and the reverted code works with it.
-- It brings back no known vulnerability and undoes no security fix; read the PR being undone.
-- It is the first revert of that PR.
-- To repair a red trunk or a production regression, it is also the exact inverse (apart from a migration left in place) of one PR that `eng-lead` merged itself, and trunk CI went red with that PR or `eng-lead` confirmed a production regression that started with it.
+- It touches no migration or data. An added migration stays in place, with the files its tool generated for it, and the reverted code works with them.
+- It brings back no known vulnerability and undoes no security fix, tightened check, or fix to a lane 3 subject. Judge that from the diff of the PR being undone, not its description.
+- It is the first revert of that PR, and that PR is not itself a revert.
+
+A revert that repairs a red trunk or a regression also needs both of these, whoever merged the PR being undone. When one fails, say which, and `eng-lead` acts:
+
+- **Extra changes:** back to the author, as a fix cycle.
+- **A conflict with later commits:** close the revert and send a forward fix: lane 2, or lane 3 if its diff says so.
+- **An unproven cause:** close the revert, do not reopen it as an ordinary one, and handle the report as an ordinary bug.
+
+What to show:
+
+- **Exact inverse of one PR.** `<merge>` is that PR's `mergeCommit`, and `<before>` is the trunk commit just before the PR landed (`<merge>^1`, or for a rebase merge the parent of its first commit). The first command must succeed, the second must print a tree without a conflict, and the last must print nothing, except an added migration and its generated files, which the revert must leave exactly as they are on trunk:
+  ```sh
+  git merge-base --is-ancestor <merge> origin/<default-branch>
+  git merge-tree --write-tree --merge-base=<merge> "$(git merge-base origin/<default-branch> <head-sha>)" <before>
+  git diff <printed-tree> <head-sha>
+  ```
+- **Proof that this PR caused it,** for a reason you can see in its diff. A message from `watchdog`, the author, or an issue is a claim to check, not proof. One of these is proof:
+  - The same CI check finished on both commits, green on `<before>` and red on `<merge>`.
+  - `eng-lead` confirmed a production regression that started with it.
+  - Only when CI gives no finished, comparable result for both commits (red for an unrelated reason, cancelled, waived, or absent): you ran the repo's test command, as documented at `<before>`, in clean temporary checkouts with no key or production value set. The named failing test passed twice on `<before>`, failed twice on `<merge>`, passed once more on `<before>`, and still fails on current trunk. Other failing tests do not matter. Any mixed result for the named test is flaky and proves nothing.
 
 ## Red-Trunk Fix
 

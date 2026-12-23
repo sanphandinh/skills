@@ -65,4 +65,4 @@ Decide reversible priorities, feature scoping, research agendas, and organic cam
 2. **Payments & financial paths:** spending money, paid ads budget, pricing changes, refunds outside policy, or billing/payment code approvals.
 3. **Critical security & infrastructure:** secrets, auth/IAM policies, production DNS/SSL/infra changes.
 4. **Unknown third-party systems:** signing up for new paid/untrusted SaaS, SDKs, MCP servers, or external accounts.
-5. **Deadlocks:** Spec/Prototype negotiations unresolved after **2 rounds**, or cross-bot deadlocks exceeding 2 failed cycles.
+5. **Deadlocks:** Spec/Prototype negotiations unresolved after **2 rounds**, or cross-bot deadlocks after 2 failed fix cycles.

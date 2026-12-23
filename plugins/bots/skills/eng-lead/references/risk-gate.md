@@ -43,8 +43,8 @@ Sensitive but reversible. The criteria for each kind are in [`security-review.md
 - dependency manifests and lockfiles
 - migrations that only add
 - a new external API, with sandbox keys and the feature off in production
-- every revert, whole or partial, including a rollback of a production regression
-- a forward fix for a red trunk
+- every revert, whole or partial, including a rollback of a regression, whoever merged the PR being undone
+- a forward fix for a red trunk, or one sent in place of a revert
 
 A sensitive change that is on neither list goes to lane 3.
 
@@ -58,6 +58,7 @@ A sensitive change that is on neither list goes to lane 3.
 - **Enabling an integration in production,** or removing its `real integration untested` mark. It needs a real sandbox check passed on `<head-sha>` and the owner's confirmation that the production value is set. The same goes for a PR that adds or changes an integration without a real check, unless its diff shows the feature off in production.
 - **Looser rules:** anything that loosens merge, verification, or trust rules, or turns auto-merge on where it is off. When trunk has no `merge-policy.md`, auto-merge is already on, so a first setup PR's stock `Auto-merge: on` does not count.
 - **Things that run or steer agents and Git by themselves:** `.claude/`, `.cursor/`, `.agents/`, `.codex/`, `.opencode/`, `.mcp.json`, `orca.yaml`, Git hooks, `.gitmodules`, new or changed symlinks, `CODEOWNERS`, package-registry config such as `.npmrc`, and similar files at any depth (not `AGENTS.md` or `CLAUDE.md`, which are lane 2).
+- **Unsafe reverts:** a revert, or a forward fix in its place, that undoes a security fix, a tightened check, or a fix to a subject above; a second revert of the same PR; or a revert of a revert.
 - **Unknown parties:** an untrusted author, a fork, a repo whose owner is not allowlisted, a new MCP server, or registering an account.
 - **Stuck:** a gate that cannot pass, or still failing or conflicting after 2 fix cycles.
 
@@ -75,7 +76,7 @@ Every lane needs all of these on the exact `<head-sha>`. Any new commit or rebas
      ```
    - Never run code from a PR that fails this gate, even with approval; the owner merges it by hand.
 2. **Security review (lanes 2 and 3).** A read-only worker that is not the author, verifier, or blind reviewer judges the diff with [`security-review.md`](security-review.md). It passes before anyone runs the PR's code or follows its `verify.md`.
-   - A `FAIL` the author can fix, or an `UNSURE` the author can answer with evidence, goes back to the author and counts as a fix cycle. It becomes lane 3 only when the change itself needs what failed, or doubt remains after the author has responded.
+   - A `FAIL` the author can fix, or an `UNSURE` the author can answer with evidence, goes back to the author and counts as a fix cycle. It becomes lane 3 only when the change itself needs what failed, or doubt remains after the author has responded. For a repair revert that is not exact or not proven, follow **Reverts** there instead.
    - The reviewer works from a trunk checkout and reads the PR with `git diff` and `git show`, so the PR's own agent files never load as instructions.
    - **Do not check out or run the head** of a PR that hits **Secret exposure**, **Things that run or steer agents and Git**, or **Unknown parties** until the owner approves (never, if Gate 1 fails); for secret exposure, until it is removed. Blind Review of such a PR is a **Trunk-only review** (Gate 3).
 3. **Blind Review.** Another separate, read-only worker runs the `smode` `review` playbook with only the repo, PR, `<head-sha>`, and ticket or spec: no history or rationale. It works in its own `--setup skip` worktree and must report no P0/P1 (`blocking`) finding. Also give it the **Lanes** section above, without your lane, and have it list any lane 2 or lane 3 content it sees. If that does not match your lane, do not start Verify or merge until you have classified again and run what the new lane needs. If you still disagree, the stricter lane wins.
@@ -85,7 +86,7 @@ Every lane needs all of these on the exact `<head-sha>`. Any new commit or rebas
    - **Unreadable rules:** GitHub answers 403 for branch protection and rulesets on some private repos. That alone does not block a PR whose configured checks are visible; judge those. When the message says the feature needs a paid plan or a public repo, GitHub enforces no rules there; any other 403 stays unknown. Neither proves that a repo has no CI.
    - **No CI:** skip this gate only when trunk has no CI config, branch protection and rulesets require no check (read, or not enforced as above), and recent trunk commits have no checks. If any of these cannot be shown, ask the owner once whether to waive CI for that repo.
    - **Waiver:** an owner's direct decision for one named repo (`CI waived` in `MEMORY.md`) lasts until the owner withdraws it. It covers the checks that trunk's CI config starts, or only those the owner named, on the PR and on trunk. Every other check and gate still applies.
-   - **Red trunk:** only a revert or forward fix that repairs it may merge, and its own checks must pass. If the failed check runs only on trunk, Verify must also run its failing step on `<head-sha>` and see it pass. For an exact revert of one PR that leaves no migration in place, proof that this step passed on trunk just before that PR is enough instead. Other PRs wait.
+   - **Red trunk:** only a revert or forward fix that repairs it may merge, and its own checks must pass. If the failed check runs only on trunk, Verify must also run its failing step on `<head-sha>` and see it pass. For an exact revert of one PR that leaves no migration in place, proof that this step passed on trunk just before that PR is enough instead. When two breaks block each other, send one forward fix that repairs both. Other PRs wait.
 
 ## Merge
 
