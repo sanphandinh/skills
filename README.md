@@ -44,7 +44,7 @@ Run `npm run index` after adding, removing or renaming a skill, when `npm run va
 
 ### bots 0.2.0 (ADR-0008)
 
-- **One contact.** Only `ops-chief` asks the owner. The other four send it their questions and wait. An owner-only approval counts only when the asking bot itself reads the owner's answer on the `ops-chief` Item. `watchdog` (P0 list) and `growth-support` (active leak or takeover) ask directly if `ops-chief` has not asked within 10 minutes.
+- **One contact.** Only `ops-chief` asks the owner. The other four send it their questions and wait. An owner-only approval counts only when the asking bot itself reads the owner's answer on the `ops-chief` Item. `watchdog` (P0 list) and `growth-support` (active leak, usable exposed credential, or takeover) ask directly if `ops-chief` has not asked within 10 minutes; any bot does when `ops-chief` does not exist or is paused.
 - **Existing bots:** update each bot's skill, and replace the "Escalate to the owner" line in its `SOUL.md` with the one in `references/soul-template.md`; `ops-chief` also gains its one-contact line. Questions already open stay where they are until answered.
 
 ### bots 0.1.0 (ADR-0008)
