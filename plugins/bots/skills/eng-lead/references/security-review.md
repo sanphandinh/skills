@@ -110,4 +110,4 @@ What to show:
 ## Red-Trunk Fix
 
 - It fixes the cause of the failing trunk check without weakening the check.
-- The check that failed on trunk also runs on this PR, or its failing step can run locally without production access. When a waiver covers that check, and it could not run or was already red before the break, Verify must run the failing step on `<head-sha>` and see it pass.
+- The check that failed on trunk also runs on this PR, or its failing step can run locally without production access. When a waiver covers that check, whatever its state before the break, Verify must run the failing step on `<head-sha>` and see it pass.
