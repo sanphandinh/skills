@@ -38,5 +38,10 @@ Only what the owner has not given. Delete a row once the owner's answer is recor
 
 | Rank | Missing value | Level (critical / important / nice to have) | What it holds up | Last asked | Postponed until |
 |---|---|---|---|---|---|
-| 1 | <vision> | critical | <decision or work that waits> | YYYY-MM-DD | <date or "-"> |
+| 1 | <vision, or the next level of a reached goal> | critical | <decision or work that waits> | YYYY-MM-DD | <date or "-"> |
+
+## Reached
+| Goal or vision | Reached on | Evidence (real results, source) |
+|---|---|---|
+| <goal as the owner gave it> | YYYY-MM-DD | <orders, customers, or numbers that prove it> |
 ```

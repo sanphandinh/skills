@@ -46,6 +46,7 @@ Run `npm run index` after adding, removing or renaming a skill, when `npm run va
 
 - **`ops-chief` keeps the direction defined.** `memory/north-star.md` now lists every value the owner has not given, ranked. The top critical one, such as the vision or the first revenue target, is asked every day until the owner answers or says "later"; important ones weekly. Each ask carries a suggested answer. Other questions still get one reminder at most.
 - **Stalls and a weekly review.** After 3 days without real progress on a goal, or with work waiting on the owner, `ops-chief` asks for direction with options. Monday's digest reviews every goal; every digest opens with the direction question of the day and shows progress per goal.
+- **Always a next level.** When a goal or the vision is reached, `ops-chief` shows the results that prove it, records it with its date, and asks daily for the next level, with higher options. Only the owner raises it.
 - **Same-turn notes.** What the owner says about goals, projects, limits, or priorities is recorded in that turn. A Telegram answer is a draft until the owner confirms it on the Item.
 - **Existing bots:** update `ops-chief`'s skill, and in its `SOUL.md` add the direction line and replace the "For my own work" line. It then adds the new sections to its own `memory/north-star.md`.
 
