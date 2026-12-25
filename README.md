@@ -46,6 +46,7 @@ Run `npm run index` after adding, removing or renaming a skill, when `npm run va
 
 - **`brand-marketing` only drafts.** The owner approves every draft and posts it. Before, the bot could publish reversible organic content itself.
 - **A marketing standard.** New references: a video standard (story, hooks, script, stills the owner approves, motion and sound), platform rules with source, date, and confidence, a self-check, and a template for one profile per product with a section per channel. Channel numbers are read weekly, in a fixed order.
+- **Lessons from the first video.** The first frame must tell the story by itself, each video shows whose it is, the owner listens because a bot cannot hear, customs are checked at the script step, and a short plan comes before any posting calendar.
 - **Portfolio, brief, review.** `ops-chief` keeps which product is on which channel, sends a short brief with each content job, and reviews the original file before the owner sees it. `growth-support` also lists the real questions customers keep asking.
 - **Existing bots:** update the skills of `brand-marketing`, `ops-chief`, and `growth-support`, and the draft, memory, and "Ask the owner" lines in `brand-marketing`'s `SOUL.md`. `brand-marketing` then moves product values from `memory/brand.md` into `memory/products/<product>.md`.
 

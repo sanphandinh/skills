@@ -37,4 +37,4 @@ Open the original file, not a preview or a compressed copy, and watch or read it
 2. the self-check came with it, has no fail, and matches what you see;
 3. nothing in it needs a Red Zone answer.
 
-Send it back with what is wrong and where, or put it to the owner under **Asking the Owner**, with the original attached to the Item. Telegram may carry the question, but not the video. If you cannot play the file or hear its sound, tell the owner what you did not check.
+Send it back with what is wrong and where, or put it to the owner under **Asking the Owner**, with the original attached to the Item. Telegram may carry the question, but not the video. You cannot hear either: ask the owner to listen to the voice samples and the final mix, and say what else you did not check.

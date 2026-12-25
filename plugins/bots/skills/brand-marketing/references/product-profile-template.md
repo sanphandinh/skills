@@ -11,7 +11,11 @@ Last updated: YYYY-MM-DD
 - **Viewer:** <who watches and shares, and in what setting>
 - **Who decides:** <who buys or says yes>
 - **Voice:** <three words, plus how to address the viewer>
-- **Pictures:** <colours, fonts, which demo data, where clean sources are>
+- **Logo and colours:** <paths of the official logo files, colour codes, fonts>
+- **Name line and address:** <the name as written, one line saying what it does, the address to show>
+- **Pictures:** <which demo data, where clean sources are>
+- **Approved voices:** <role>: <voice and tool, or the person> (owner, <date>)
+- **Tools and accounts allowed:** <tool, plan or account, what for> (owner, <date>)
 - **May say:** <claim> (<how it was checked, date>)
 - **Must not say:** <claim> (<why, and the limit that is safe>)
 - **Avoid:** <words or images that read badly to this viewer>
@@ -24,7 +28,7 @@ Last updated: YYYY-MM-DD
 - **Address:** <URL>
 - **Role:** <what this channel is for>
 - **Formats:** <what is posted here>
-- **Rhythm:** <how often, which days>
+- **Rhythm:** <how often, which days and times; "guess" until this channel's own numbers support it>
 - **Limits:** <this account's own, such as links used this month>
 - **Numbers:** newest first
 
@@ -32,4 +36,4 @@ Last updated: YYYY-MM-DD
 |---|---|---|---|---|---|---|---|---|
 ```
 
-Repeat the channel section for each channel. A number nobody gave is "not given", never 0.
+Repeat the channel section for each channel. A number nobody gave is "not given", never 0. A tool listed as allowed is no permission to spend, sign up, or post, and no password or key belongs in this file.

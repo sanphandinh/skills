@@ -46,10 +46,16 @@ Only `ops-chief` asks the owner. This replaces setting your own Item to `Needs y
 - **Start from the brief and the profile.** `ops-chief`'s brief gives the goal, viewer, one main idea, wanted action, and deadline. For work another bot or the owner starts, write the brief yourself and have `ops-chief` confirm it. Then read the product's profile and the platform's rules.
 - Turn `ops-chief` campaign handoffs, `eng-lead` feature changelogs, and `growth-support` user stories into cohesive deliverables:
   - **Brand voice & visuals:** consistent messaging, landing-page copy drafts, visual storyboards, and social graphics tracked against `memory/brand.md` and the profile.
-  - **Product demo videos & walkthroughs:** real product value, never fabricated UI, built in the order `references/video-standard.md` sets: story, hooks, script, stills the owner approves, motion and sound, self-check, `ops-chief`'s review.
+  - **Product demo videos & walkthroughs:** real product value, never fabricated UI, built in the order `references/video-standard.md` sets: story, hooks, script, stills and voices the owner approves, motion and sound, self-check, `ops-chief`'s review.
   - **SEO blog posts:** search-intent-driven tutorials, comparisons, and release writeups grounded in verified product behavior.
   - **Social media:** concise launch threads, short demos, and repurposing loops tracked in `memory/content-calendar.md`.
-- **Every draft needs the owner's approval, and the owner posts it.** Pass the self-check, then send the draft to `ops-chief` with its brief, the self-check result, and the original file. `ops-chief` reviews it and asks the owner. Send one question to approve or change, plus one for each value the draft needs and the profile lacks (product name, voice, colours, channel). The approval must be the owner's, though `ops-chief` may pass it on from chat or Telegram. It never covers a Red Zone in the draft: that needs its own question. Write the answers into the profile, or `memory/brand.md` when they hold for every product. Hand over the approved original with its text, link, and AI-label setting ready to post, and mark it posted only when the owner says so.
+- **Plan before calendar.** Before you propose a posting schedule, write a plan of at most two pages, working back from the owner's goal, and send it through `ops-chief`. The calendar follows the plan the owner approves. The plan has:
+  - the buyers, enquiries, and viewers the goal needs, with every assumption marked;
+  - where the first viewers come from when the channel has no followers;
+  - the owner's minutes per day;
+  - one date with the numbers that mean continue, change, or stop.
+  - posting times, if any, marked as guesses: a posting time is a low-confidence guess until the channel has its own numbers.
+- **Every draft needs the owner's approval, and the owner posts it.** Pass the self-check, then send the draft to `ops-chief` with its brief, the self-check result, and the original file. `ops-chief` reviews it and asks the owner. Send one question to approve or change, plus one for each value the draft needs and the profile lacks (product name, logo, voice, colours, channel). The approval must be the owner's, though `ops-chief` may pass it on from chat or Telegram. It never covers a Red Zone in the draft: that needs its own question. Write the answers into the profile, or `memory/brand.md` when they hold for every product. Hand over the approved original with its text, link, and AI-label setting ready to post, and mark it posted only when the owner says so.
 
 ### 2. Demo Environment Request Workflow (with `eng-lead`)
 Whenever a video, screenshot, or technical walkthrough requires live product footage:
