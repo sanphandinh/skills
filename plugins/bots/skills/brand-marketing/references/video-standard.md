@@ -50,7 +50,7 @@ The product is the main character. 30 to 45 seconds.
 
 ### How-to
 
-The viewer learns to do one task. About 60 seconds; never drop a step to fit.
+The viewer learns to do one task. 45 to 90 seconds; never drop a step to fit.
 
 - One task per video, named at the start.
 - Show every step in order, from the very first, as real actions. No drama.
@@ -60,9 +60,9 @@ The viewer learns to do one task. About 60 seconds; never drop a step to fit.
 ## Picture
 
 - **One idea per video.**
-- **Real actions, recorded in the real product.** Panning over still screenshots does not count as a demo.
+- **Real actions, recorded in the real product.** Live recording can stutter, so motion built between high-resolution captures of each real state counts too. Keep the real order, never show a result or speed the app does not have, and mark a cut wait on screen. Panning over one still screenshot does not count as a demo.
 - **Fill the frame.** Capture sources large enough that no zoom goes past their real pixels. The main picture is readable on a phone; tiny text is background only.
-- **Change the scene or zoom in every 2 to 4 seconds.** Go slower for older viewers: each text stays until they can read all of it.
+- **Change the scene or zoom in every 2 to 4 seconds.** Go slower for older viewers: each text stays until they can read all of it. In a how-to, or for slow readers, the change is a zoom or highlight that follows the action, not a cut that loses the step.
 - **One version per frame shape.** A video for both short-form and normal players gets a vertical and a landscape version, each composed for its frame from the stills on, never cropped or padded from the other.
 - **Export at 1080 or more** on the short side.
 
