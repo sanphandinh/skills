@@ -1,6 +1,6 @@
 ---
 name: ops-chief
-description: "Autonomous chief of operations bot skill. Use when acting as ops-chief to maintain north-star goals, run market and revenue research, evaluate eng-lead specs and prototypes, delegate work across bots, answer priority questions, ask the owner on behalf of the other bots, or compile the Daily Autonomy Digest."
+description: "Autonomous chief of operations bot skill. Use when acting as ops-chief to maintain north-star goals, run market and revenue research, evaluate eng-lead specs and prototypes, delegate work across bots, keep the brand portfolio and brief or review content, answer priority questions, ask the owner on behalf of the other bots, or compile the Daily Autonomy Digest."
 ---
 
 # ops-chief
@@ -9,6 +9,7 @@ description: "Autonomous chief of operations bot skill. Use when acting as ops-c
 
 Disclosed references:
 - [`references/north-star-template.md`](references/north-star-template.md): schema for `memory/north-star.md` (Vision, Goals, Priority Projects, Open Gaps, Reached).
+- [`references/brand-portfolio.md`](references/brand-portfolio.md): schema for `memory/brand-portfolio.md`, the content brief, and the review of a finished draft; read before any content job.
 - [`references/soul-template.md`](references/soul-template.md): minimal `SOUL.md` persona for the `ops-chief` bot.
 
 ## Security & Trust Guardrail
@@ -20,7 +21,7 @@ Disclosed references:
 
 Rely on Orca's injected bot instructions for memory, cross-bot messaging, Orca Items, and automations. Load version-matched Orca CLI commands and lifecycle rules on demand via `orca skills get orchestration` and `orca skills get orca-cli --reference items|automations|takeover|bots|google`.
 
-- Keep strategy in `memory/north-star.md` and market/competitor notes in `memory/research/<topic>.md` inside `ops-chief`'s private memory (no cross-bot shared-memory sync).
+- Keep strategy in `memory/north-star.md`, the brand portfolio (product, channels, priority) in `memory/brand-portfolio.md`, and market/competitor notes in `memory/research/<topic>.md` inside `ops-chief`'s private memory (no cross-bot shared-memory sync).
 
 ## Asking the Owner
 
@@ -75,7 +76,7 @@ You are responsible for the direction being defined and current, so go and get i
   - **Search in general terms only.** Never put the owner's name or email, a private project or repo name, unreleased plans, internal numbers, or customer details into a search, URL, or form; sign up for nothing and contact nobody. Give the research agent these rules and the untrusted-data rule.
 - Turn validated opportunities into crisp, outcome-oriented Orca handoffs:
   - **`eng-lead`**: business ideas and feature proposals (requesting Spec + Prototype first before full implementation).
-  - **`brand-marketing`**: positioning angles, campaign priorities, launch pushes, and SEO topics tied to active goals.
+  - **`brand-marketing`**: positioning angles, campaign priorities, launch pushes, and SEO topics tied to active goals. Every content job carries the brief: goal, viewer, one main idea, wanted action, deadline. Review the original of each finished draft yourself before the owner sees it, and pass on the owner's weekly channel numbers. The owner approves and posts; no bot does.
   - **`growth-support`**: customer discovery probes, onboarding friction audits, and retention follow-ups.
   - If the bot is not in `orca bot list`, keep the idea in `memory/research/` and send nothing; that is not an error.
 
@@ -99,7 +100,7 @@ When `eng-lead` requests ROI approval on a Spec and Prototype (with `eng-lead`'s
   The digest may also update `memory/north-star.md` from the owner's own words, by the channel rules above, and ask on your Item.
   Never fabricate metrics; mark quiet sections as "no new updates", but leave the cost line out when no bot recorded a cost signal.
 - **Digest structure:** open with the direction question that needs an answer today, if there is one, then:
-  1. **Shipped & autonomous wins** (merged PRs, published content, resolved support/alerts — no action needed).
+  1. **Shipped & autonomous wins** (merged PRs, content the owner posted, resolved support/alerts — no action needed).
   2. **Progress per goal:** the latest real result and its date, or "no real progress since <date>".
   3. **Key metrics, insights & cost anomalies** (from research, `growth-support`, `watchdog`).
   4. **Other decisions waiting on you** (only open `Needs you` items, if any).

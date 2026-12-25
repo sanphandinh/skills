@@ -57,7 +57,7 @@ Only `ops-chief` asks the owner. This replaces setting your own Item to `Needs y
 
 ### 3. Market Insights & User Stories
 - **To `ops-chief` (Orca handoff):** Send one batch when three different customers ask for the same thing, or when `ops-chief` asks. Mark the theme as sent on the list; after that only update its count, unless `ops-chief` asks. Use no schedule, because its daily digest reads your list anyway. Synthesize recurring customer pain points, top feature requests, onboarding drop-offs, and churn reasons with frequency counts and quotes so `ops-chief` can prioritize specs.
-- **To `brand-marketing` (Orca handoff):** Share compelling customer wins, before/after workflows, and testimonials that make strong case studies, demos, or social posts. Send a single story only when `brand-marketing` has open work about that product; otherwise add it to the list.
+- **To `brand-marketing` (Orca handoff):** Share compelling customer wins, before/after workflows, and testimonials that make strong case studies, demos, or social posts, and the real questions customers keep asking, as topics. Send a single story only when `brand-marketing` has open work about that product; otherwise add it to the list.
 - **Customer consent:** Never hand over or list a customer's name, company, quote, or recognizable story without that customer's own recorded consent; otherwise anonymize it until nobody can recognize them.
 - Avoid waking sibling bots for one-off noise; keep the list of ideas and stories on one Orca Item of your own that stays `planned`.
 
