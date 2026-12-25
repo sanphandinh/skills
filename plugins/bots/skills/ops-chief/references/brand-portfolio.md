@@ -20,6 +20,7 @@ Send one with every content job. Keep it to these lines:
 
 ```markdown
 Product and channel: <from the portfolio>
+Video type: <videos only: story, product introduction, or how-to>
 Goal: <one result, tied to a goal in north-star>
 Viewer: <one kind of person, in one situation>
 Main idea: <one sentence>
@@ -33,7 +34,7 @@ A goal the owner has not given is "owner has not said".
 
 Open the original file, not a preview or a compressed copy, and watch or read it once from start to end. Check that:
 
-1. it meets the brief: goal, viewer, one main idea, wanted action;
+1. it meets the brief: video type, goal, viewer, one main idea, wanted action;
 2. the self-check came with it, has no fail, and matches what you see;
 3. nothing in it needs a Red Zone answer.
 

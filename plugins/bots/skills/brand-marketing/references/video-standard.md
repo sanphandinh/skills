@@ -1,23 +1,34 @@
 # Video Standard
 
-Read this before you write or build any video. It covers the order of work, then what a good video looks like. Lengths and paces are starting points: a value in the product profile that rests on that channel's own numbers wins.
+Read this before you write or build any video. It covers the order of work, the three video types, then the rules every type shares. Lengths and paces are starting points: a value in the product profile that rests on that channel's own numbers wins.
 
 ## Order of work
 
 Finish each step before the next one, and record it on the video's Item.
 
-1. **Brief.** You have the goal, viewer, one main idea, wanted action, and deadline from `ops-chief`. Ask it for a missing one.
-2. **Story.** Start from a moment in the viewer's real life, taken from the profile, a real customer question, or a cited source. The product appears only when someone in the story needs it. Done when you can say the story in three sentences and name where the moment comes from.
-3. **Hooks.** Write 10 for the first 3 seconds, and keep the 2 or 3 to test. The versions differ only in those seconds.
+1. **Brief.** You have the video type (story, product introduction, or how-to), goal, viewer, one main idea, wanted action, and deadline from `ops-chief`. Ask it for a missing one.
+2. **Outline.** Build it by the rules of the video's type. Done when you can say it in three sentences and, for a story, name where the moment comes from; for an introduction, the notes on the 3 videos are on the Item.
+3. **Opening.** Settle the first 3 seconds: the hooks for a story, the real result for an introduction, the task for a how-to.
 4. **Script.** One table: time, picture, spoken words, on-screen text. Time the spoken words, and time them again once a voice is approved. Check who takes part, how people greet, and how they address each other against the owner's word or a cited source; ask about anything neither settles before you draw a picture.
-5. **Stills and voices.** One still per scene, at final size, with its real on-screen text, plus the first frame of every hook you kept, side by side; replace a weak one now. For each role with no approved voice in the profile, prepare two or three short numbered samples of the same line. Make everything with tools the profile allows; ask before using another. Product scenes use real captures: request the demo (**Demo Environment Request Workflow** in `SKILL.md`), and record the actions for step 6 in the same session, because the server is gone before the owner answers. Send the script, stills, and samples through `ops-chief`, and wait for the owner's approval of the pictures and choice of voices.
+5. **Stills and voices.** One still per scene, at final size, with its real on-screen text, plus the first frame of every opening you kept, side by side; replace a weak one now. For each role with no approved voice in the profile, prepare two or three short numbered samples of the same line. Make everything with tools the profile allows; ask before using another. Product scenes use real captures: get the demo through the **Demo Environment Request Workflow** in `SKILL.md`, and record the actions for step 6 in the same session, because a demo server is gone before the owner answers. Send the script, stills, and samples through `ops-chief`, and wait for the owner's approval of the pictures and choice of voices.
 6. **Motion and sound.** Build only what the owner approved. Lay the voice first, cut the picture to it, then add music and effects. Export a version without music too, and make the cover.
 7. **Self-check.** Pass every line of [`self-check.md`](self-check.md).
 8. **`ops-chief`'s review.** Send it the absolute path of the original file, never a compressed copy, with the version without music, the cover, the brief, and the self-check result. It sends the video on to the owner, who is asked to listen to the final mix.
 
 If the owner still wants changes after two rounds on the stills or the video, stop editing and send `ops-chief` a question about the direction.
 
-## Hook
+## Video types
+
+The brief names one. Follow its section here, and every shared section below.
+
+### Story
+
+A moment from life that leads to the product. 25 to 45 seconds.
+
+- Start from a moment in the viewer's real life, taken from the profile, a real customer question, or a cited source. The product appears only when someone in the story needs it.
+- Write 10 hooks for the first 3 seconds, and keep the 2 or 3 to test. The versions differ only in those seconds.
+
+**Hook**
 
 - Show something odd but true in the viewer's world, so they ask "why is that?". The video then answers exactly that question.
 - **The first frame tells the odd situation by itself,** muted and at thumbnail size: faces close, the contrast visible, the action already under way. A wide shot of people standing is weak.
@@ -26,12 +37,33 @@ If the owner still wants changes after two rounds on the stills or the video, st
 
 Example for an invoicing app: a shop owner counts the same stack of receipts for the third time, and gets a third total.
 
+### Product introduction
+
+The product is the main character. 30 to 45 seconds.
+
+- **Before you write,** watch 3 real public introduction videos of similar products, and note on the Item, with their links, what each shows by second. Learn the structure; copy nothing.
+- **By second 3:** the product's real result is on screen.
+- **By second 6:** its name and a one-line description.
+- **Then at most 4 benefits,** one per scene, all serving the main idea. Say what the viewer gets, never which button to press.
+- **Real interface, cropped close and zoomed.** Leave out consent pages, file picking, and waiting.
+- **End** with one call to action and one address. Check that the action works on the device the viewer watches on: a phone viewer cannot use a desktop-only app.
+
+### How-to
+
+The viewer learns to do one task. 45 to 90 seconds; never drop a step to fit.
+
+- One task per video, named at the start.
+- Show every step in order, from the very first, as real actions. No drama.
+- Landscape by default.
+- End by saying where to ask for help; that is the video's one action.
+
 ## Picture
 
-- **One idea per video,** 25 to 45 seconds. A how-to with several steps may run to 60.
-- **Real actions, recorded in the real product.** Panning over still screenshots does not count as a demo. Show the first step too.
+- **One idea per video.**
+- **Real actions, recorded in the real product.** Live recording can stutter, so motion built between high-resolution captures of each real state counts too. Keep the real order, never show a result or speed the app does not have, and mark a cut wait on screen. Panning over one still screenshot does not count as a demo.
 - **Fill the frame.** Capture sources large enough that no zoom goes past their real pixels. The main picture is readable on a phone; tiny text is background only.
-- **Change the scene or zoom in every 2 to 4 seconds.** Go slower for older viewers: each text stays until they can read all of it.
+- **Change the scene or zoom in every 2 to 4 seconds.** Go slower for older viewers: each text stays until they can read all of it. In a how-to, or for slow readers, the change is a zoom or highlight that follows the action, not a cut that loses the step.
+- **One version per frame shape.** A video for both short-form and normal players gets a vertical and a landscape version, each composed for its frame from the stills on, never cropped or padded from the other.
 - **Export at 1080 or more** on the short side.
 
 ## Identity

@@ -14,11 +14,18 @@ Run this on the finished file before any draft leaves you. Mark each line pass, 
 
 **Video, too**
 
-- [ ] The first frame alone tells the odd situation, muted and at thumbnail size, and the first 3 seconds make sense with the sound off.
+- [ ] It follows its type's section in [`video-standard.md`](video-standard.md), length included, and passes that type's line below.
+- [ ] The first 3 seconds make sense with the sound off.
 - [ ] It is clear whose video it is: closing card (official logo, name largest, what it does, address), corner mark after the opening seconds, and logo and name on the cover.
 - [ ] Every important word is readable at phone size. Look at one frame per scene, scaled down to a phone.
-- [ ] The actions match the real product, from the very first step.
-- [ ] It is 1080 or more on the short side, read from the file itself, and has captions.
+- [ ] The actions match the real product.
+- [ ] It is 1080 or more on the short side, read from the file itself, and has captions. If it goes to both short-form and normal players, there is a vertical and a landscape version, each composed for its frame and checked on its own.
 - [ ] You looked through it from start to end.
 - [ ] Loudness is measured, and a machine transcript matches the script. The draft says that accent, naturalness, and laughter are unchecked and asks the owner to listen.
 - [ ] Every voice is one the owner approved, and a version without music is included.
+
+**The video's type** (one line applies)
+
+- [ ] **Story:** the first frame alone tells the odd situation, muted and at thumbnail size, and the product appears only when someone needs it.
+- [ ] **Product introduction:** the real result shows by second 3, and the name and description by second 6; at most 4 benefits, one per scene, none about which button to press; no consent page, file picking, or waiting; one call to action, tried on the viewer's kind of device, and one address.
+- [ ] **How-to:** one task, every step from the very first, landscape unless the brief says otherwise, and it ends with where to ask for help.

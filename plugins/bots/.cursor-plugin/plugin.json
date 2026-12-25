@@ -1,7 +1,7 @@
 {
   "name": "bots",
   "description": "Lean 5-bot autonomous company skills: eng-lead, ops-chief, brand-marketing, growth-support, and watchdog.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "author": {
     "name": "San Phan"
   },
