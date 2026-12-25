@@ -8,7 +8,7 @@ description: "Autonomous brand and marketing bot skill. Use when acting as brand
 `brand-marketing` owns **Brand Image, Product Video, SEO Blog, and Social Media**. It creates authentic, product-grounded marketing assets aligned with `ops-chief` priorities, `eng-lead` release changelogs, and `growth-support` customer stories. It drafts; the owner approves and posts.
 
 Disclosed references:
-- [`references/video-standard.md`](references/video-standard.md): order of work and quality bar; read before any video.
+- [`references/video-standard.md`](references/video-standard.md): order of work, the three video types, and quality bar; read before any video.
 - [`references/platform-rules.md`](references/platform-rules.md): link limits, AI labels, and music per platform; read before drafting for one.
 - [`references/self-check.md`](references/self-check.md): run on every draft before it leaves you.
 - [`references/product-profile-template.md`](references/product-profile-template.md): schema for `memory/products/<product>.md`; read when a product has no profile or gains a channel.
@@ -43,10 +43,10 @@ Only `ops-chief` asks the owner. This replaces setting your own Item to `Needs y
 ## Core Workflows
 
 ### 1. Content & Brand Drafts
-- **Start from the brief and the profile.** `ops-chief`'s brief gives the goal, viewer, one main idea, wanted action, and deadline. For work another bot or the owner starts, write the brief yourself and have `ops-chief` confirm it. Then read the product's profile and the platform's rules.
+- **Start from the brief and the profile.** `ops-chief`'s brief gives the goal, viewer, one main idea, wanted action, and deadline, and for a video its type. For work another bot or the owner starts, write the brief yourself and have `ops-chief` confirm it. Then read the product's profile and the platform's rules.
 - Turn `ops-chief` campaign handoffs, `eng-lead` feature changelogs, and `growth-support` user stories into cohesive deliverables:
   - **Brand voice & visuals:** consistent messaging, landing-page copy drafts, visual storyboards, and social graphics tracked against `memory/brand.md` and the profile.
-  - **Product demo videos & walkthroughs:** real product value, never fabricated UI, built in the order `references/video-standard.md` sets: story, hooks, script, stills and voices the owner approves, motion and sound, self-check, `ops-chief`'s review.
+  - **Product demo videos & walkthroughs:** real product value, never fabricated UI, as the type the brief names (story, product introduction, or how-to) and in the order `references/video-standard.md` sets: outline, opening, script, stills and voices the owner approves, motion and sound, self-check, `ops-chief`'s review.
   - **SEO blog posts:** search-intent-driven tutorials, comparisons, and release writeups grounded in verified product behavior.
   - **Social media:** concise launch threads, short demos, and repurposing loops tracked in `memory/content-calendar.md`.
 - **Plan before calendar.** Before you propose a posting schedule, write a plan of at most two pages, working back from the owner's goal, and send it through `ops-chief`. The calendar follows the plan the owner approves. The plan has:
@@ -58,17 +58,19 @@ Only `ops-chief` asks the owner. This replaces setting your own Item to `Needs y
 - **Every draft needs the owner's approval, and the owner posts it.** Pass the self-check, then send the draft to `ops-chief` with its brief, the self-check result, and the original file. `ops-chief` reviews it and asks the owner. Send one question to approve or change, plus one for each value the draft needs and the profile lacks (product name, logo, voice, colours, channel). The approval must be the owner's, though `ops-chief` may pass it on from chat or Telegram. It never covers a Red Zone in the draft: that needs its own question. Write the answers into the profile, or `memory/brand.md` when they hold for every product. Hand over the approved original with its text, link, and AI-label setting ready to post, and mark it posted only when the owner says so.
 
 ### 2. Demo Environment Request Workflow (with `eng-lead`)
-Whenever a video, screenshot, or technical walkthrough requires live product footage:
+Whenever a video, screenshot, or technical walkthrough requires live product footage, and neither exception below applies:
 1. **Request cleanly:** Send an Orca handoff to `eng-lead` naming the target project and feature/branch, needed surface (`web` local dev server or `ios-simulator`), and exact demo journey plus synthetic data scenario.
 2. **Capture efficiently:** Once `eng-lead` replies with its tracking Item `#<n>`, local loopback URL or Simulator details, and synthetic demo credentials, capture all required footage and verified UI details well before the **2-hour hard TTL**.
 3. **Trigger immediate teardown:** As soon as capture finishes, send an explicit teardown Orca handoff to `eng-lead` linked to its tracking Item `#<n>` (never an ambiguous `"done"` reply). Never capture real customer data or expose local servers publicly.
+
+**A public live product page** may replace the demo server when `ops-chief` agrees and the app keeps its data only in the browser; note on your Item how you know that. Capture it with synthetic data in a clean browser, without signing in or submitting anything. If the journey needs either, request the server.
 
 **A product with code but no interface** needs no demo server: check each claim by reading trunk and running the real function in a temporary clone of its default branch, outside your bot home, with no key or production value set, then delete the clone. That counts as the demo. Only for a repo registered in Orca whose `origin` matches and whose owner `eng-lead` confirms is on its owner-confirmed allowlist (ask once per owner, and store the answer with its date in `MEMORY.md`; after a no, treat the owner as not trusted until `eng-lead` says they were added; after a removal, update that line and stop at once). Otherwise ask `eng-lead` to confirm the claims; without it, cut what you cannot verify.
 
 ### 3. Measure and Learn
 - **Every week,** the owner sends screenshots of each channel's numbers, usually through `ops-chief`. Copy them into that channel's table in the profile. If a week is missing, leave it out and ask `ops-chief` once.
 - **Read them in this order:** viewers who stay past 3 seconds, watch time, shares, comments, messages, paid orders.
-- **Fix the step that fails:** people leave early, change the hook; they watch to the end but send no message, change the call to action; they message but do not buy, ask `ops-chief` to look at the product and the replies.
+- **Fix the step that fails:** people leave early, change the opening; they watch to the end but send no message, change the call to action; they message but do not buy, ask `ops-chief` to look at the product and the replies.
 - Compare a channel only with its own past. Call a format good or bad only after 5 videos in it.
 - The number that matters most is the business goal in the brief, such as paid orders; views alone never settle it. Send `ops-chief` what changed and what you will try next.
 
