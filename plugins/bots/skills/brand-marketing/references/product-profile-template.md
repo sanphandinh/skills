@@ -32,8 +32,8 @@ Last updated: YYYY-MM-DD
 - **Limits:** <this account's own, such as links used this month>
 - **Numbers:** newest first
 
-| Week | Post or video | Format, hook | Stay past 3 s | Watch time | Shares | Comments | Messages | Paid orders |
-|---|---|---|---|---|---|---|---|---|
+| Week | Post or video | Format, hook | Stay past 3 s | Watch time | Saves | Shares | Comments | Messages | Paid orders |
+|---|---|---|---|---|---|---|---|---|---|
 ```
 
 Repeat the channel section for each channel. A number nobody gave is "not given", never 0. A tool listed as allowed is no permission to spend, sign up, or post, and no password or key belongs in this file.

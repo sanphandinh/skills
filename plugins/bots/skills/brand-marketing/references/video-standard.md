@@ -1,6 +1,6 @@
 # Video Standard
 
-Read this before you write or build any video. It covers the order of work, the three video types, then the rules every type shares. Lengths and paces are starting points: a value in the product profile that rests on that channel's own numbers wins.
+Read this before you write or build any video. It covers the order of work, the four video types, then the rules every type shares. Lengths and paces are starting points: a value in the product profile that rests on that channel's own numbers wins.
 
 This file says what a video must be and in what order it is made. The `video-craft` skill says which format fits and how to run the tools; where the two differ, this file wins.
 
@@ -8,9 +8,9 @@ This file says what a video must be and in what order it is made. The `video-cra
 
 Finish each step before the next one, and record it on the video's Item.
 
-1. **Brief.** You have the video type (story, product introduction, or how-to), goal, viewer, one main idea, wanted action, and deadline from `ops-chief`. Ask it for a missing one.
-2. **Outline.** Choose the format with the `video-craft` skill, then build the outline by the rules of the video's type. Done when you can say it in three sentences and, for a story, name where the moment comes from; for an introduction, the notes on the 3 videos are on the Item.
-3. **Opening.** Settle the first 3 seconds: the hooks for a story, the real result for an introduction, the task for a how-to.
+1. **Brief.** You have the video type (story, product introduction, how-to, or knowledge), goal, viewer, one main idea, wanted action, and deadline from `ops-chief`. Ask it for a missing one.
+2. **Outline.** Choose the format with the `video-craft` skill, then build the outline by the rules of the video's type. Done when you can say it in three sentences and, for a story, name where the moment comes from; for an introduction, the notes on the 3 videos are on the Item; for a knowledge video, the real question and the source of every claim are on the Item.
+3. **Opening.** Settle the first 3 seconds: the hooks for a story, the real result for an introduction, the task for a how-to, the question, belief, or promise for a knowledge video.
 4. **Script.** One table: time, picture, spoken words, on-screen text. Time the spoken words, and time them again once a voice is approved. Check who takes part, how people greet, and how they address each other against the owner's word or a cited source; ask about anything neither settles before you draw a picture.
 5. **Stills and voices.** One still per scene, at final size, with its real on-screen text, plus the first frame of every opening you kept, side by side; replace a weak one now. For each role with no approved voice in the profile, prepare two or three short numbered samples of the same line. Make everything with tools the profile allows, run as the `video-craft` skill describes; ask before using another. Product scenes use real captures: get the demo through the **Demo Environment Request Workflow** in `SKILL.md`, and record the actions for step 6 in the same session, because a demo server is gone before the owner answers. Send the script, stills, and samples through `ops-chief`, and wait for the owner's approval of the pictures and choice of voices.
 6. **Motion and sound.** Build only what the owner approved. Lay the voice first, cut the picture to it, then add music and effects. Export a version without music too, and make the cover.
@@ -21,7 +21,7 @@ If the owner still wants changes after two rounds on the stills or the video, st
 
 ## Video types
 
-The brief names one. Follow its section here, and every shared section below. The format chosen in the `video-craft` skill adds structure, and its length replaces the type's. A format with no type needs `ops-chief`'s confirmation first; it then follows its own row there and every shared section below.
+The brief names one. Follow its section here, and every shared section below. The format chosen in the `video-craft` skill adds structure, and its length replaces the type's. A product does not need all four types: how many videos of each to make is the plan's choice.
 
 ### Story
 
@@ -58,6 +58,24 @@ The viewer learns to do one task. 45 to 90 seconds; never drop a step to fit.
 - Show every step in order, from the very first, as real actions. No drama.
 - Landscape by default.
 - End by saying where to ask for help; that is the video's one action.
+
+### Knowledge
+
+The viewer understands or remembers one useful thing about their own world, even if they never need the product. It earns saves, shares, and trust in the channel. 15 to 60 seconds, by format.
+
+- **Start from a real question,** asked by a customer, a community, or the owner. Note where it came from on the Item; never invent one. `growth-support`'s open list is a good place to look.
+- **Check every claim against a clear source,** and note the source on the Item. Customs differ by place: say whose custom it is, never state one place's as everyone's, and ask the owner about anything uncertain.
+- **By second 3:** the question, the common belief, or what the list promises. Show a wrong belief as a belief ("Many people think..."), so a viewer who leaves early does not take it as fact.
+- **Keep the product light.** Apart from the corner mark, it appears only at the end: one line at most, then the closing card.
+- **End with one action,** by default to save or share the video.
+
+By format:
+
+- **Myth or comparison:** the common wrong belief, two columns of checked facts, a short conclusion. Name no competitor, and blame or shame nobody.
+- **Explainer:** a diagram revealed part by part, so the eye always knows where to look. Each new part counts as a scene change.
+- **Quick list:** at most 3 points, all serving the one idea and readable muted. An ordered checklist may have more, and run to about 45 seconds, when dropping a step would mislead.
+
+Example for an invoicing app: "Is a receipt the same as an invoice?", answered in two columns.
 
 ## Picture
 

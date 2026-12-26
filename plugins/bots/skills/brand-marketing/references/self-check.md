@@ -14,7 +14,7 @@ Run this on the finished file before any draft leaves you. Mark each line pass, 
 
 **Video, too**
 
-- [ ] It follows its type's section in [`video-standard.md`](video-standard.md), with the length of its format, and passes that type's line below. A format with no type follows its own row in the `video-craft` skill, and `ops-chief` confirmed it.
+- [ ] It follows its type's section in [`video-standard.md`](video-standard.md), with the length of its format, and passes that type's line below.
 - [ ] The first 3 seconds make sense with the sound off.
 - [ ] It is clear whose video it is: closing card (official logo, name largest, what it does, address), corner mark after the opening seconds, and logo and name on the cover.
 - [ ] Every important word is readable at phone size. Look at one frame per scene, scaled down to a phone.
@@ -24,8 +24,9 @@ Run this on the finished file before any draft leaves you. Mark each line pass, 
 - [ ] Loudness is measured, and a machine transcript matches the script. The draft says that accent, naturalness, and laughter are unchecked and asks the owner to listen.
 - [ ] Every voice is one the owner approved, and a version without music is included.
 
-**The video's type** (one line applies; none for a format with no type)
+**The video's type** (one line applies)
 
 - [ ] **Story:** the first frame alone tells the odd situation, muted and at thumbnail size, and the product appears only when someone needs it.
 - [ ] **Product introduction:** the real result shows by second 3, and the name and description by second 6; at most 4 benefits, one per scene, none about which button to press; no consent page, file picking, or waiting; one call to action, tried on the viewer's kind of device, and one address.
 - [ ] **How-to:** one task, every step from the very first, landscape unless the brief says otherwise, and it ends with where to ask for help.
+- [ ] **Knowledge:** it answers a real question, and the Item says where that came from; every claim has its source on the Item, and no place's custom is stated as everyone's; the question, belief, or promise shows by second 3; no competitor is named and nobody is blamed or shamed; a quick list has at most 3 points, unless it is an ordered checklist; apart from the corner mark, the product appears only at the end; the one action is to save or share, unless the brief says otherwise.
