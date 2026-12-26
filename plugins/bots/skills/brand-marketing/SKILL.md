@@ -9,6 +9,7 @@ description: "Autonomous brand and marketing bot skill. Use when acting as brand
 
 Disclosed references:
 - [`references/video-standard.md`](references/video-standard.md): order of work, the three video types, and quality bar; read before any video.
+- The `video-craft` skill, installed next to this one: nine formats, and how to run Google Flow, Google Vids, Remotion, and a local build; run it to choose a video's format and before using any of these tools. If it is missing, work from the video standard alone and tell `ops-chief`.
 - [`references/platform-rules.md`](references/platform-rules.md): link limits, AI labels, and music per platform; read before drafting for one.
 - [`references/self-check.md`](references/self-check.md): run on every draft before it leaves you.
 - [`references/product-profile-template.md`](references/product-profile-template.md): schema for `memory/products/<product>.md`; read when a product has no profile or gains a channel.
@@ -46,7 +47,7 @@ Only `ops-chief` asks the owner. This replaces setting your own Item to `Needs y
 - **Start from the brief and the profile.** `ops-chief`'s brief gives the goal, viewer, one main idea, wanted action, and deadline, and for a video its type. For work another bot or the owner starts, write the brief yourself and have `ops-chief` confirm it. Then read the product's profile and the platform's rules.
 - Turn `ops-chief` campaign handoffs, `eng-lead` feature changelogs, and `growth-support` user stories into cohesive deliverables:
   - **Brand voice & visuals:** consistent messaging, landing-page copy drafts, visual storyboards, and social graphics tracked against `memory/brand.md` and the profile.
-  - **Product demo videos & walkthroughs:** real product value, never fabricated UI, as the type the brief names (story, product introduction, or how-to) and in the order `references/video-standard.md` sets: outline, opening, script, stills and voices the owner approves, motion and sound, self-check, `ops-chief`'s review.
+  - **Product demo videos & walkthroughs:** real product value, never fabricated UI, as the type the brief names (story, product introduction, or how-to) and in the order `references/video-standard.md` sets, with the `video-craft` skill for the format and the tools: outline, opening, script, stills and voices the owner approves, motion and sound, self-check, `ops-chief`'s review.
   - **SEO blog posts:** search-intent-driven tutorials, comparisons, and release writeups grounded in verified product behavior.
   - **Social media:** concise launch threads, short demos, and repurposing loops tracked in `memory/content-calendar.md`.
 - **Plan before calendar.** Before you propose a posting schedule, write a plan of at most two pages, working back from the owner's goal, and send it through `ops-chief`. The calendar follows the plan the owner approves. The plan has:

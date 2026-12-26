@@ -465,7 +465,7 @@ test("this repo's bots plugin validates cleanly and stays out of smode's skills 
   const botsIssues = issues.filter((i) => i.file.startsWith("plugins/bots/"));
   assert.deepEqual(botsIssues, []);
   const botNames = skills.filter((s) => s.plugin === "bots").map((s) => s.name);
-  assert.deepEqual(botNames, ["brand-marketing", "eng-lead", "growth-support", "ops-chief", "watchdog"]);
+  assert.deepEqual(botNames, ["brand-marketing", "eng-lead", "growth-support", "ops-chief", "video-craft", "watchdog"]);
   const index = renderSkillsIndex(REPO_ROOT);
   for (const name of botNames) {
     assert.doesNotMatch(index, new RegExp(`^- ${name}: bots$`, "m"));

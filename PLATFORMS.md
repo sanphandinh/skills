@@ -70,13 +70,13 @@ agy plugin install ~/src/sanphan-skills/plugins/software
 
 `agy plugin validate --strict <folder>` checks a manifest, and `agy plugin list`
 shows what is installed. Installed plugins live in `~/.gemini/config/plugins/`
-and load in every workspace. Do **not** run `agy plugin install ~/src/sanphan-skills/plugins/bots` on a coding or multi-bot machine: because `~/.gemini/config/plugins/` loads everywhere, all five model-invoked bot skills would pollute coding workspaces and sibling bots. Install `bots` per Orca Bot only (see **Orca Bots** below).
+and load in every workspace. Do **not** run `agy plugin install ~/src/sanphan-skills/plugins/bots` on a coding or multi-bot machine: because `~/.gemini/config/plugins/` loads everywhere, all the model-invoked bot skills would pollute coding workspaces and sibling bots. Install `bots` per Orca Bot only (see **Orca Bots** below).
 
 ### OpenCode, and any harness without plugins
 
 ```bash
 # Every core and software skill; the exclusions keep the model-invoked `bots` skills out.
-npx skills add sanphandinh/skills --skill '*' --exclude eng-lead ops-chief brand-marketing growth-support watchdog -a opencode
+npx skills add sanphandinh/skills --skill '*' --exclude eng-lead ops-chief brand-marketing growth-support watchdog video-craft -a opencode
 ```
 
 `-a opencode`, `-a cursor` and `-a antigravity` all write `.agents/skills/`
@@ -91,7 +91,7 @@ the project's agent docs and its `### Entry point` rule.
 
 ### Orca Bots (`bots` plugin, ADR-0008)
 
-Install **only** each bot's own skill inside `~/.orca/bots/<bot>/` using `npx skills` (versioned per-bot install) rather than manual copy-paste. `npx skills` writes a local `skills-lock.json` that pins SHA-256 content hashes (`computedHash`) for each installed skill, supports `npx skills check -p` and `npx skills update -p`, and supports Git tag/ref pinning (`sanphandinh/skills#<tag>` or `https://github.com/sanphandinh/skills/tree/<tag>`). Orca pre-creates `.agents/skills` and `.claude/skills` symlinks pointing into each bot's `skills/` directory, so running with `-p -a universal` lands the skill cleanly in `~/.orca/bots/<bot>/skills/<bot>` without touching unrelated bots or coding workspaces:
+Install **only** each bot's own skill, plus the companions shown below, inside `~/.orca/bots/<bot>/` using `npx skills` (versioned per-bot install) rather than manual copy-paste. `npx skills` writes a local `skills-lock.json` that pins SHA-256 content hashes (`computedHash`) for each installed skill, supports `npx skills check -p` and `npx skills update -p`, and supports Git tag/ref pinning (`sanphandinh/skills#<tag>` or `https://github.com/sanphandinh/skills/tree/<tag>`). Orca pre-creates `.agents/skills` and `.claude/skills` symlinks pointing into each bot's `skills/` directory, so running with `-p -a universal` lands the skill cleanly in `~/.orca/bots/<bot>/skills/<bot>` without touching unrelated bots or coding workspaces:
 
 ```bash
 # Example for eng-lead (repeat per bot: ops-chief, brand-marketing, growth-support, watchdog)
@@ -105,6 +105,10 @@ npx skills add sanphandinh/skills#<tag-or-sha> -p -a universal --skill eng-lead 
 # ops-chief also uses the `research` skill (include it too if `core` is not installed globally)
 cd ~/.orca/bots/ops-chief
 npx skills add sanphandinh/skills#<tag-or-sha> -p -a universal --skill ops-chief --skill research -y
+
+# brand-marketing also uses the `video-craft` skill (an existing bot runs this once to add it)
+cd ~/.orca/bots/brand-marketing
+npx skills add sanphandinh/skills#<tag-or-sha> -p -a universal --skill brand-marketing --skill video-craft -y
 
 # Inspect upstream changes first, then update interactively (omit -y on production bots)
 npx skills check -p

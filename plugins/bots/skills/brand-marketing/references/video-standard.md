@@ -2,15 +2,17 @@
 
 Read this before you write or build any video. It covers the order of work, the three video types, then the rules every type shares. Lengths and paces are starting points: a value in the product profile that rests on that channel's own numbers wins.
 
+This file says what a video must be and in what order it is made. The `video-craft` skill says which format fits and how to run the tools; where the two differ, this file wins.
+
 ## Order of work
 
 Finish each step before the next one, and record it on the video's Item.
 
 1. **Brief.** You have the video type (story, product introduction, or how-to), goal, viewer, one main idea, wanted action, and deadline from `ops-chief`. Ask it for a missing one.
-2. **Outline.** Build it by the rules of the video's type. Done when you can say it in three sentences and, for a story, name where the moment comes from; for an introduction, the notes on the 3 videos are on the Item.
+2. **Outline.** Choose the format with the `video-craft` skill, then build the outline by the rules of the video's type. Done when you can say it in three sentences and, for a story, name where the moment comes from; for an introduction, the notes on the 3 videos are on the Item.
 3. **Opening.** Settle the first 3 seconds: the hooks for a story, the real result for an introduction, the task for a how-to.
 4. **Script.** One table: time, picture, spoken words, on-screen text. Time the spoken words, and time them again once a voice is approved. Check who takes part, how people greet, and how they address each other against the owner's word or a cited source; ask about anything neither settles before you draw a picture.
-5. **Stills and voices.** One still per scene, at final size, with its real on-screen text, plus the first frame of every opening you kept, side by side; replace a weak one now. For each role with no approved voice in the profile, prepare two or three short numbered samples of the same line. Make everything with tools the profile allows; ask before using another. Product scenes use real captures: get the demo through the **Demo Environment Request Workflow** in `SKILL.md`, and record the actions for step 6 in the same session, because a demo server is gone before the owner answers. Send the script, stills, and samples through `ops-chief`, and wait for the owner's approval of the pictures and choice of voices.
+5. **Stills and voices.** One still per scene, at final size, with its real on-screen text, plus the first frame of every opening you kept, side by side; replace a weak one now. For each role with no approved voice in the profile, prepare two or three short numbered samples of the same line. Make everything with tools the profile allows, run as the `video-craft` skill describes; ask before using another. Product scenes use real captures: get the demo through the **Demo Environment Request Workflow** in `SKILL.md`, and record the actions for step 6 in the same session, because a demo server is gone before the owner answers. Send the script, stills, and samples through `ops-chief`, and wait for the owner's approval of the pictures and choice of voices.
 6. **Motion and sound.** Build only what the owner approved. Lay the voice first, cut the picture to it, then add music and effects. Export a version without music too, and make the cover.
 7. **Self-check.** Pass every line of [`self-check.md`](self-check.md).
 8. **`ops-chief`'s review.** Send it the absolute path of the original file, never a compressed copy, with the version without music, the cover, the brief, and the self-check result. It sends the video on to the owner, who is asked to listen to the final mix.
@@ -19,7 +21,7 @@ If the owner still wants changes after two rounds on the stills or the video, st
 
 ## Video types
 
-The brief names one. Follow its section here, and every shared section below.
+The brief names one. Follow its section here, and every shared section below. The format chosen in the `video-craft` skill adds structure, and its length replaces the type's. A format with no type needs `ops-chief`'s confirmation first; it then follows its own row there and every shared section below.
 
 ### Story
 

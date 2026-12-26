@@ -21,6 +21,6 @@ plugins:
     prefix: ""
   bots:
     platform: shared
-    description: "Lean 5-bot autonomous company skills: eng-lead, ops-chief, brand-marketing, growth-support, and watchdog."
+    description: "Lean 5-bot autonomous company skills: eng-lead, ops-chief, brand-marketing, growth-support, and watchdog, plus video-craft for brand-marketing."
     prefix: ""
     smode-index: false
