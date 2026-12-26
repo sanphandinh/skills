@@ -19,11 +19,12 @@ In between, the `factory` skill runs inside an agent manager (T3 Code): a watche
 
 ## Autonomous bots (`bots`)
 
-The `bots` plugin (`0.6.0`, `smode-index: false`, ADR-0008) ships five lean skills for an autonomous 5-bot company operating on Orca Bots with high autonomy (two-way doors execute autonomously; only Red Zones (for `eng-lead`, lane 3 of its merge gate), deadlocks, missing Dev keys, missing or stalled goals, drafts that need approval, and, without `eng-lead`, a P1 bug or a regression go to the owner, and only through `ops-chief`) and zero cross-bot shared-memory sync. Install each skill **per Orca Bot only** inside `~/.orca/bots/<bot>/` via `npx skills add sanphandinh/skills -p -a universal --skill <bot> -y` (pinning SHA-256 content hashes in `skills-lock.json` for `npx skills check -p` / `npx skills update -p` and optional Git tag/ref pinning; never `-g` on coding or multi-bot machines; see [PLATFORMS.md](PLATFORMS.md#orca-bots-bots-plugin-adr-0008)):
+The `bots` plugin (`0.7.0`, `smode-index: false`, ADR-0008) ships five lean bot skills, plus `video-craft` for `brand-marketing`, for an autonomous 5-bot company operating on Orca Bots with high autonomy (two-way doors execute autonomously; only Red Zones (for `eng-lead`, lane 3 of its merge gate), deadlocks, missing Dev keys, missing or stalled goals, drafts that need approval, and, without `eng-lead`, a P1 bug or a regression go to the owner, and only through `ops-chief`) and zero cross-bot shared-memory sync. Install each skill **per Orca Bot only** inside `~/.orca/bots/<bot>/` via `npx skills add sanphandinh/skills -p -a universal --skill <bot> -y` (pinning SHA-256 content hashes in `skills-lock.json` for `npx skills check -p` / `npx skills update -p` and optional Git tag/ref pinning; never `-g` on coding or multi-bot machines; see [PLATFORMS.md](PLATFORMS.md#orca-bots-bots-plugin-adr-0008)):
 
 - `eng-lead`: coordinates all software projects directly via `core`/`software` (`smode` playbooks, zero dependency on `factory`) in isolated Git worktrees — discovering registered repos live via `orca repo list`, autonomously onboarding trusted-org repos (`gh repo clone` + `orca repo add`), proactively bootstrapping missing `docs/agents/verify.md` / `AGENTS.md` via `smode` `setup`, running Blind Review (`smode` `review`) + a three-lane merge gate (auto, auto with a security review, ask the owner; `--match-head-commit`), Spec/Prototype cycles for `ops-chief` (max 2 rounds), and isolated synthetic-data dev servers for `brand-marketing` (enforced 2h TTL).
 - `ops-chief`: business brain owning the business project portfolio (`owner/repo`, priority rank, revenue/business goals) in `memory/north-star.md` and the brand portfolio in `memory/brand-portfolio.md`, asking the owner for missing or stalled direction until it is settled, running market/revenue research, briefing and reviewing content, evaluating Specs/Prototypes, delegating via Orca `handoff` messages, delivering an honest Daily Autonomy Digest, and acting as the owner's one contact for the other bots' questions, on Orca Items and, when connected, Telegram.
 - `brand-marketing`: drafts, for the owner to approve and post, brand image (`memory/brand.md`, one profile per product in `memory/products/`), product demo videos (using temporary synthetic demo servers from `eng-lead`), SEO blogs, and social content (`memory/content-calendar.md`).
+- `video-craft`: no bot of its own; installed next to `brand-marketing`, it holds nine video formats and how to run Google Flow, Google Vids, Remotion, and a local HTML/SVG and `ffmpeg` build.
 - `growth-support`: FAQ/support (`memory/faq.md`), private security-vulnerability intake, deduplicated reproducible bug handoffs to `eng-lead`, customer pain-point insights to `ops-chief`, and user stories to `brand-marketing`.
 - `watchdog`: read-only 24/7 monitoring, two-layer alert deduplication (Orca native webhook `subject-from` filter + Orca Items and `memory/incidents.md`), max-1 Auto-Revert PR triggers to `eng-lead`, cost anomaly reports to `ops-chief`, and urgent P0 questions through `ops-chief`, with a direct fallback after 10 minutes.
 
@@ -41,6 +42,12 @@ npm run upstream -- status
 Run `npm run index` after adding, removing or renaming a skill, when `npm run validate` reports "skills index is stale; run `npm run index`": it regenerates the `skills-index.md` of every mode skill.
 
 ## Release notes
+
+### bots 0.7.0 (ADR-0008)
+
+- **New skill `video-craft`, for `brand-marketing`.** Nine video formats, each tied to a video type, and how to run Google Flow, Google Vids, Remotion, and a local HTML/SVG and `ffmpeg` build together. Tool limits carry the date they were gathered.
+- **One set of rules.** `brand-marketing`'s video standard keeps the order of work, approvals, and quality bar, and wins where the two differ. A format may set its own length; a format that fits no type needs `ops-chief`'s confirmation.
+- **Existing bots:** in `brand-marketing`'s home, update its skill and add `video-craft` ([PLATFORMS.md](PLATFORMS.md#orca-bots-bots-plugin-adr-0008)). Product values, such as approved voices and accounts, stay in the product profile.
 
 ### bots 0.6.0 (ADR-0008)
 
