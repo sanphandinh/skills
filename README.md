@@ -19,7 +19,7 @@ In between, the `factory` skill runs inside an agent manager (T3 Code): a watche
 
 ## Autonomous bots (`bots`)
 
-The `bots` plugin (`0.7.0`, `smode-index: false`, ADR-0008) ships five lean bot skills, plus `video-craft` for `brand-marketing`, for an autonomous 5-bot company operating on Orca Bots with high autonomy (two-way doors execute autonomously; only Red Zones (for `eng-lead`, lane 3 of its merge gate), deadlocks, missing Dev keys, missing or stalled goals, drafts that need approval, and, without `eng-lead`, a P1 bug or a regression go to the owner, and only through `ops-chief`) and zero cross-bot shared-memory sync. Install each skill **per Orca Bot only** inside `~/.orca/bots/<bot>/` via `npx skills add sanphandinh/skills -p -a universal --skill <bot> -y` (pinning SHA-256 content hashes in `skills-lock.json` for `npx skills check -p` / `npx skills update -p` and optional Git tag/ref pinning; never `-g` on coding or multi-bot machines; see [PLATFORMS.md](PLATFORMS.md#orca-bots-bots-plugin-adr-0008)):
+The `bots` plugin (`0.8.0`, `smode-index: false`, ADR-0008) ships five lean bot skills, plus `video-craft` for `brand-marketing`, for an autonomous 5-bot company operating on Orca Bots with high autonomy (two-way doors execute autonomously; only Red Zones (for `eng-lead`, lane 3 of its merge gate), deadlocks, missing Dev keys, missing or stalled goals, drafts that need approval, and, without `eng-lead`, a P1 bug or a regression go to the owner, and only through `ops-chief`) and zero cross-bot shared-memory sync. Install each skill **per Orca Bot only** inside `~/.orca/bots/<bot>/` via `npx skills add sanphandinh/skills -p -a universal --skill <bot> -y` (pinning SHA-256 content hashes in `skills-lock.json` for `npx skills check -p` / `npx skills update -p` and optional Git tag/ref pinning; never `-g` on coding or multi-bot machines; see [PLATFORMS.md](PLATFORMS.md#orca-bots-bots-plugin-adr-0008)):
 
 - `eng-lead`: coordinates all software projects directly via `core`/`software` (`smode` playbooks, zero dependency on `factory`) in isolated Git worktrees — discovering registered repos live via `orca repo list`, autonomously onboarding trusted-org repos (`gh repo clone` + `orca repo add`), proactively bootstrapping missing `docs/agents/verify.md` / `AGENTS.md` via `smode` `setup`, running Blind Review (`smode` `review`) + a three-lane merge gate (auto, auto with a security review, ask the owner; `--match-head-commit`), Spec/Prototype cycles for `ops-chief` (max 2 rounds), and isolated synthetic-data dev servers for `brand-marketing` (enforced 2h TTL).
 - `ops-chief`: business brain owning the business project portfolio (`owner/repo`, priority rank, revenue/business goals) in `memory/north-star.md` and the brand portfolio in `memory/brand-portfolio.md`, asking the owner for missing or stalled direction until it is settled, running market/revenue research, briefing and reviewing content, evaluating Specs/Prototypes, delegating via Orca `handoff` messages, delivering an honest Daily Autonomy Digest, and acting as the owner's one contact for the other bots' questions, on Orca Items and, when connected, Telegram.
@@ -42,6 +42,12 @@ npm run upstream -- status
 Run `npm run index` after adding, removing or renaming a skill, when `npm run validate` reports "skills index is stale; run `npm run index`": it regenerates the `skills-index.md` of every mode skill.
 
 ## Release notes
+
+### bots 0.8.0 (ADR-0008)
+
+- **A fourth video type: knowledge.** The viewer learns one useful thing about their own world, from a real question and checked sources, with the product only lightly at the end. It ends with save or share, and is judged by saves and shares against the channel's own past.
+- **Every format has a type.** Myth or comparison, explainer, and quick list belong to knowledge, so no format needs `ops-chief`'s confirmation any more. A product need not use all four types.
+- **Existing bots:** update the skills of `brand-marketing` (with `video-craft`) and `ops-chief`. `brand-marketing` then adds a `Saves` column to each channel table in its product profiles, with "not given" for past weeks.
 
 ### bots 0.7.0 (ADR-0008)
 

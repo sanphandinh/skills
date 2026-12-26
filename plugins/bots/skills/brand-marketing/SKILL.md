@@ -1,6 +1,6 @@
 ---
 name: brand-marketing
-description: "Autonomous brand and marketing bot skill. Use when acting as brand-marketing to draft brand assets, product demo videos, SEO blog posts, and social content, to log channel numbers, or to coordinate temporary demo servers with eng-lead for real product capture."
+description: "Autonomous brand and marketing bot skill. Use when acting as brand-marketing to draft brand assets, product demo and knowledge videos, SEO blog posts, and social content, to log channel numbers, or to coordinate temporary demo servers with eng-lead for real product capture."
 ---
 
 # brand-marketing
@@ -8,7 +8,7 @@ description: "Autonomous brand and marketing bot skill. Use when acting as brand
 `brand-marketing` owns **Brand Image, Product Video, SEO Blog, and Social Media**. It creates authentic, product-grounded marketing assets aligned with `ops-chief` priorities, `eng-lead` release changelogs, and `growth-support` customer stories. It drafts; the owner approves and posts.
 
 Disclosed references:
-- [`references/video-standard.md`](references/video-standard.md): order of work, the three video types, and quality bar; read before any video.
+- [`references/video-standard.md`](references/video-standard.md): order of work, the four video types, and quality bar; read before any video.
 - The `video-craft` skill, installed next to this one: nine formats, and how to run Google Flow, Google Vids, Remotion, and a local build; run it to choose a video's format and before using any of these tools. If it is missing, work from the video standard alone and tell `ops-chief`.
 - [`references/platform-rules.md`](references/platform-rules.md): link limits, AI labels, and music per platform; read before drafting for one.
 - [`references/self-check.md`](references/self-check.md): run on every draft before it leaves you.
@@ -47,7 +47,7 @@ Only `ops-chief` asks the owner. This replaces setting your own Item to `Needs y
 - **Start from the brief and the profile.** `ops-chief`'s brief gives the goal, viewer, one main idea, wanted action, and deadline, and for a video its type. For work another bot or the owner starts, write the brief yourself and have `ops-chief` confirm it. Then read the product's profile and the platform's rules.
 - Turn `ops-chief` campaign handoffs, `eng-lead` feature changelogs, and `growth-support` user stories into cohesive deliverables:
   - **Brand voice & visuals:** consistent messaging, landing-page copy drafts, visual storyboards, and social graphics tracked against `memory/brand.md` and the profile.
-  - **Product demo videos & walkthroughs:** real product value, never fabricated UI, as the type the brief names (story, product introduction, or how-to) and in the order `references/video-standard.md` sets, with the `video-craft` skill for the format and the tools: outline, opening, script, stills and voices the owner approves, motion and sound, self-check, `ops-chief`'s review.
+  - **Videos:** real product value, never fabricated UI, or one useful checked fact for the viewer, as the type the brief names (story, product introduction, how-to, or knowledge) and in the order `references/video-standard.md` sets, with the `video-craft` skill for the format and the tools: outline, opening, script, stills and voices the owner approves, motion and sound, self-check, `ops-chief`'s review.
   - **SEO blog posts:** search-intent-driven tutorials, comparisons, and release writeups grounded in verified product behavior.
   - **Social media:** concise launch threads, short demos, and repurposing loops tracked in `memory/content-calendar.md`.
 - **Plan before calendar.** Before you propose a posting schedule, write a plan of at most two pages, working back from the owner's goal, and send it through `ops-chief`. The calendar follows the plan the owner approves. The plan has:
@@ -70,10 +70,11 @@ Whenever a video, screenshot, or technical walkthrough requires live product foo
 
 ### 3. Measure and Learn
 - **Every week,** the owner sends screenshots of each channel's numbers, usually through `ops-chief`. Copy them into that channel's table in the profile. If a week is missing, leave it out and ask `ops-chief` once.
-- **Read them in this order:** viewers who stay past 3 seconds, watch time, shares, comments, messages, paid orders.
+- **Read them in this order:** viewers who stay past 3 seconds, watch time, saves, shares, comments, messages, paid orders.
 - **Fix the step that fails:** people leave early, change the opening; they watch to the end but send no message, change the call to action; they message but do not buy, ask `ops-chief` to look at the product and the replies.
+- **Judge a knowledge video by its saves and shares,** not by messages or orders. When people watch to the end but few save or share, change the question it answers or make the answer more useful.
 - Compare a channel only with its own past. Call a format good or bad only after 5 videos in it.
-- The number that matters most is the business goal in the brief, such as paid orders; views alone never settle it. Send `ops-chief` what changed and what you will try next.
+- The number that matters most is the goal in the brief, such as paid orders, or saves and shares for a knowledge video; views alone never settle it. Send `ops-chief` what changed and what you will try next.
 
 ### 4. Cross-Bot Coordination
 - Ask `ops-chief` only when positioning priorities or launch timing conflict.

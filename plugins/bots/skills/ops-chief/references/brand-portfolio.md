@@ -20,15 +20,17 @@ Send one with every content job. Keep it to these lines:
 
 ```markdown
 Product and channel: <from the portfolio>
-Video type: <videos only: story, product introduction, or how-to>
-Goal: <one result, tied to a goal in north-star>
+Video type: <videos only: story, product introduction, how-to, or knowledge>
+Goal: <one result, tied to a goal in north-star; for knowledge, saves, shares, and trust in the channel>
 Viewer: <one kind of person, in one situation>
-Main idea: <one sentence>
+Main idea: <one sentence; for knowledge, also the real question it answers and where that came from>
 Wanted action: <one thing the viewer does next>
 Deadline: <date, and why then>
 ```
 
 A goal the owner has not given is "owner has not said".
+
+Choose the video type by what the viewer should take away: a **story** makes strangers feel a moment that leads to the product, a **product introduction** shows what it does, a **how-to** teaches one task in it, and **knowledge** teaches one useful thing about the viewer's own world, with the product only lightly at the end. A product does not need all four; the approved plan sets how many of each. If you have no real question for a knowledge video, ask `brand-marketing` to find one.
 
 ## Review before the owner sees it
 
