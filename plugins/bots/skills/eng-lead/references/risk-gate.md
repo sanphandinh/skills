@@ -25,20 +25,13 @@ Classify from the diff summary and the zero-token content screen in Home chat be
 
 ```sh
 git -C <repo-path> diff --raw origin/<default-branch>...<head-sha>   # paths, modes, symlinks
-# Changed lines of CODE (excludes tests, docs, lockfiles, generated files, snapshots, static assets, content/locale data):
-git -C <repo-path> diff --numstat origin/<default-branch>...<head-sha> -- . \
-  ':(exclude)*.md' ':(exclude)*.mdx' ':(exclude)docs/**' \
-  ':(exclude)*test*' ':(exclude)*spec*' ':(exclude)__tests__/**' ':(exclude)tests/**' ':(exclude)__snapshots__/**' ':(exclude)*.snap' \
-  ':(exclude)*lock*' ':(exclude)*.lock' \
-  ':(exclude)*.generated.*' ':(exclude)*.gen.*' ':(exclude)generated/**' ':(exclude)dist/**' ':(exclude)build/**' \
-  ':(exclude)*.png' ':(exclude)*.jpg' ':(exclude)*.jpeg' ':(exclude)*.webp' ':(exclude)*.svg' ':(exclude)*.ico' ':(exclude)*.woff*' ':(exclude)*.ttf' ':(exclude)*.mp4' ':(exclude)*.wav' \
-  ':(exclude)locales/**' ':(exclude)i18n/**' ':(exclude)content/**' ':(exclude)*.strings' ':(exclude)*.xcstrings' ':(exclude)*.po' \
-  | awk '$1 ~ /^[0-9]+$/ {s += $1 + $2} END {print s + 0}'
-# Zero-token content screen (always run the installed copy of this skill, never any script from the PR):
+# Zero-token content screen AND exact code-line count (always run the installed copy of this skill, never any script from the PR):
 node <installed-eng-lead-dir>/scripts/screen-diff.mjs --repo <repo-path> --base origin/<default-branch> --head <head-sha>
+# Code-line count alone (same exact non-code exclusions: docs, tests/e2e, lockfiles, generated/dist/build, static assets, locales/i18n/content at any depth):
+node <installed-eng-lead-dir>/scripts/screen-diff.mjs --repo <repo-path> --base origin/<default-branch> --head <head-sha> --code-lines
 ```
 
-Never read the full diff in Home chat: `--raw`, the code-lines count, and `scripts/screen-diff.mjs` are enough to classify Tier 1/2/3; detailed diff reading belongs to the Tier 3 reviewer worker. Lockfiles are excluded from the code-lines count above, but still trigger Tier 3 as a dependency change.
+Never read the full diff in Home chat: `--raw` and `scripts/screen-diff.mjs` (which reports both content-screen findings and exact changed lines of code) are enough to classify Tier 1/2/3; detailed diff reading belongs to the Tier 3 reviewer worker. Accept a clean content-screen result **only** when exit code is `0` **and** stdout prints `screen-diff: clean (<n> files, <m> changed lines, <c> code lines)`; empty output, an empty diff, or any non-zero exit (1 or 2) is not clean and moves the PR to Tier 3. Lockfiles are excluded from the code-lines count, but still trigger Tier 3 as a dependency change.
 
 ### Tier 1: Minor / Non-Behavioral (1 session total)
 
@@ -59,7 +52,7 @@ Contained feature changes with a spec or acceptance criteria that change UI or a
 
 Any PR that is genuinely complex, has a content-screen hit (or screen script error), **or** touches sensitive/security areas:
 
-- **Complex:** architecture changes, **>400 changed lines of code** (per the `--numstat` command above; touching multiple modules alone is not a trigger), or new integrations.
+- **Complex:** architecture changes, **>400 changed lines of code** (per `scripts/screen-diff.mjs`; touching multiple modules alone is not a trigger), or new integrations.
 - **Content-screen hit or error:** any hit from `scripts/screen-diff.mjs` (plaintext secrets, money/payments/pricing, auth/session/permissions/encryption, destructive data operations, or environment exposure on added or removed lines), or any script error (exit code 2). The Tier 3 reviewer confirms whether each hit is a real Red Zone or a false positive.
 - **Sensitive (reversible, auto-mergeable after combined review):**
   - the first setup PR of a repo, or later edits to `AGENTS.md`, `CLAUDE.md`, or `docs/agents/` **other than** `docs/agents/verify.md` and `docs/agents/verify/**` (verification recipes alone are not Tier 3 unless they loosen or remove a check, which is Red Zone "looser rules")
@@ -100,9 +93,9 @@ Run only the gates required by the PR's tier, on `<head-sha>`.
      gh api --paginate "repos/<owner>/<repo>/pulls/<pr-number>/commits" --jq '.[] | .sha + " " + (.author.login // "NO-LOGIN")'
      ```
    - Never run code from a PR that fails Trust, even with approval; the owner merges it by hand.
-   - Run the installed `scripts/screen-diff.mjs` (never a copy from the PR) on `origin/<default-branch>...<head-sha>`. It prints only `file:line` and category (never the matched secret value) across added and removed lines. Any hit (exit 1) or script error (exit 2) moves the PR to Tier 3.
+   - Run the installed `scripts/screen-diff.mjs` (never a copy from the PR) on `origin/<default-branch>...<head-sha>`. It prints only `file:line` and category (never the matched secret value) across added and removed lines, or `screen-diff: clean (...)` when clean. Accept a clean result **only** with exit `0` and that explicit clean line; no output, an empty diff, any hit (exit `1`), or any error (exit `2`) moves the PR to Tier 3.
 2. **Verify (Tier 2, and Tier 3 when runtime behaviour changed).** A separate worker (not the author), in its own fresh worktree at `<head-sha>`, runs the `smode` `verify` playbook with trunk's `verify.md` (reading only the touched `docs/agents/verify/<feature>.md` files when split, ignoring PR edits to `verify.md` except on a first setup PR). Only `PASS`, or `PASS+NOTES` with no `fail` or `unverified` criterion and real execution evidence, counts. Skip Verify for Tier 1 and for Tier 3 changes that do not alter runtime behaviour. For Tier 3 pre-execution review cases (Gate 3 below), wait until Gate 3 passes before checking out or running `<head-sha>`.
-3. **Combined Blind Code Review + Security (Tier 3 only).** One read-only worker (not the author or verifier) runs the `smode` `review` playbook (`code-review` skill, single sequential pass by default) together with [`security-review.md`](security-review.md) on `<head-sha>`. Give it only the repo, PR, `<head-sha>`, ticket/spec, any `screen-diff.mjs` findings (`file:line` + category), and the **Tiers** section above (without your chosen tier) so it can confirm Red Zones vs. false positives and flag any missed Red Zone.
+3. **Combined Blind Code Review + Security (Tier 3 only).** One read-only worker (not the author or verifier) runs the `smode` `review` playbook (`code-review` skill) together with [`security-review.md`](security-review.md) on `<head-sha>`. Explicitly tell the reviewer brief to run a **single sequential pass** (no parallel sub-agents) whatever the PR size, and give it only the repo, PR, `<head-sha>`, ticket/spec, any `screen-diff.mjs` findings (`file:line` + category), and the **Tiers** section above (without your chosen tier) so it can confirm Red Zones vs. false positives and flag any missed Red Zone.
    - **Pre-execution & Trunk-only review:** For **Trunk-only review** cases (secret exposure, agent/Git steering files, unknown parties, sensitive agent docs) and for **dependency or build-script changes**, this gate runs **before** anything is checked out or run (including Gate 2 Verify). Under Trunk-only review, start this worker on a trunk checkout and read the PR via `git fetch origin pull/<pr-number>/head`, `git diff origin/<default-branch>...<head-sha>`, and `git show <head-sha>:<path>` without checking out or running PR code.
    - A `FAIL` the author can fix, or an `UNSURE` the author can answer with evidence, goes back to the author and counts as a fix cycle. It becomes a Red Zone only when the change itself needs what failed or doubt remains.
 4. **CI (all tiers).** Every check on `<head-sha>` passes, including each one trunk's CI config should start for this PR, and trunk CI is not red.

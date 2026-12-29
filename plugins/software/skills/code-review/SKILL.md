@@ -12,7 +12,7 @@ Two-axis review of the changes since a fixed point the user supplies:
 
 Automated linters, type checkers, and test suites own formatting, conventions, and test execution; do not spend review effort re-checking what tooling already enforces. Focus on **logic, architecture, spec conformance, and security**.
 
-By default, run **both axes in one sequential pass** inside the current session (Standards & Security first, then Spec), keeping the two reports strictly separate under `## Standards` and `## Spec`. Only split into **two parallel read-only sub-agents** when the diff is genuinely large or complex (>300–400 changed lines or spanning multiple modules). Start any spawned sub-agent with a fresh context window.
+By default, run **both axes in one sequential pass** inside the current session (Standards & Security first, then Spec), keeping the two reports strictly separate under `## Standards` and `## Spec`. When the caller asks for a single pass, always run one sequential pass whatever the diff size; otherwise split into **two parallel read-only sub-agents** only when the diff exceeds **400 changed lines of code**. Start any spawned sub-agent with a fresh context window.
 
 The issue tracker should have been provided to you. If not, tell the user to run the `setup-software-context` skill. Follow `docs/agents/response-language.md` for natural language. If that file is missing, use the language of the user's latest message when there is one; otherwise the language of the ticket or spec when it has prose, else the latest human comment on it, else English.
 
@@ -61,8 +61,8 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 ### 4. Run both axes (single pass by default; parallel sub-agents only on large diffs)
 
-- **Default (≤300–400 changed lines, contained scope):** run the Standards & Security brief yourself first, then the Spec brief, in one sequential pass, keeping the two reports strictly separate.
-- **Large or multi-module diff (>300–400 changed lines or spanning multiple modules):** issue both read-only sub-agent calls together in the foreground (default read-only kind, on the session's model; pass no model) and aggregate the reports they return. If sub-agents are unavailable, fall back to the single sequential pass.
+- **Default (single pass, or ≤400 changed lines of code):** run the Standards & Security brief yourself first, then the Spec brief, in one sequential pass, keeping the two reports strictly separate. When the caller asks for a single pass, use this path regardless of size.
+- **Large diff (>400 changed lines of code, when the caller did not ask for a single pass):** issue both read-only sub-agent calls together in the foreground (default read-only kind, on the session's model; pass no model) and aggregate the reports they return. If sub-agents are unavailable, fall back to the single sequential pass.
 
 **Standards & Security brief** (also used as the Standards sub-agent prompt):
 
