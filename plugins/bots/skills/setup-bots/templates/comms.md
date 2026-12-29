@@ -29,7 +29,7 @@ If this file is missing or unreadable, stop any work that requires an approval a
 
 ## Verifying an Owner Approval
 
-`<extracted from <!-- comms:approval-verify:start/end -->>`
+`<extracted from approval-verify-sibling | approval-verify-single-contact | approval-verify-direct>`
 
 ## Memory Line Removal
 

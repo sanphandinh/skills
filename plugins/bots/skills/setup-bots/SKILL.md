@@ -43,11 +43,11 @@ Run these steps in order. Confirm each owner decision before writing.
 2. **Build the frame (communication + models).**
    - Detect which agents and models the user actually has using the discovery commands in `harness/<harness>.md`. Never invent or hardcode model IDs.
    - Propose the frame (`templates/model-frame.json`): per tier (`lightweight`, `standard`, `deep`), an ordered `allowed` list of `{ agent, model, effort }` entries plus `current`; per bot, its existing `home` directory (never inside `skills/`), `ownTier` (or custom `own` `{ allowed, current }`), `workerTiers`, `contactMode` (`sibling`, `single-contact`, or `direct`), and `p0Fallback` (`true` only for bots whose skill defines P0 fallback).
-   - Confirm the frame with the owner before writing anything. Record the owner's approval reference (`ref`), `date`, and `fingerprint` (computed with `scripts/apply-models.mjs --frame <frame-path> --print-fingerprint`). The approval fingerprint catches accidental unapproved edits to allowed lists or bot assignments; it is a mistake-catcher, not a security control.
+   - Confirm the frame with the owner before writing anything. Record the owner's approval reference (`ref`), `date`, and `fingerprint` (computed with `node scripts/apply-models.mjs --frame <frame-path> --print-fingerprint`). The approval fingerprint catches accidental unapproved edits to allowed lists or bot assignments; it is a mistake-catcher, not a security control.
 3. **Render `config/comms.md` and `config/models.md`.**
    - Preview both with `--dry-run`:
-     - `scripts/apply-comms.mjs --frame <frame-path> --dry-run`
-     - `scripts/apply-models.mjs --frame <frame-path> --dry-run`
+     - `node scripts/apply-comms.mjs --frame <frame-path> --dry-run`
+     - `node scripts/apply-models.mjs --frame <frame-path> --dry-run`
    - Once confirmed, run both without `--dry-run` to write every bot's `config/comms.md` and `config/models.md` atomically, and apply each bot's own default agent/model/effort in the harness using `harness/<harness>.md` if the owner wants live bot defaults updated now.
 4. **Review each `SOUL.md`.** Follow [`references/soul-and-memory.md`](references/soul-and-memory.md) to check every bot's `SOUL.md` against the checklist. Ensure `SOUL.md` points to `config/comms.md` and `config/models.md` and does not copy them. Propose edits as a before/after diff and write only after the owner confirms that diff.
 5. **Confirm memory rules.** Check `MEMORY.md`, topic files, lessons, and open items against [`references/soul-and-memory.md`](references/soul-and-memory.md). Report any cleanup needed and remove lines only with the harness command in `harness/<harness>.md` after owner confirmation.
@@ -56,15 +56,15 @@ Run these steps in order. Confirm each owner decision before writing.
 
 1. Ask which setting to change (`comms`, `models`, `soul`, or `memory`) and which bots are affected. Leave every other setting and bot untouched.
 2. **Model changes:**
-   - Switching `current` to another entry already in `allowed`: run `scripts/apply-models.mjs --frame <frame-path> --set-current <tier> --agent <a> --model <m> [--effort <e>] --dry-run` (or `--set-current own --bot <name> ...` for a bot with a custom `own` pool), inspect the diff, then run without `--dry-run` and sync affected bots' own defaults in the harness if needed. Switching `current` does not change `ownerApproval.fingerprint`.
+   - Switching `current` to another entry already in `allowed`: run `node scripts/apply-models.mjs --frame <frame-path> --set-current <tier> --agent <a> --model <m> [--effort <e>] --dry-run` (or `--set-current own --bot <name> ...` for a bot with a custom `own` pool), inspect the diff, then run without `--dry-run` and sync affected bots' own defaults in the harness if needed. Switching `current` does not change `ownerApproval.fingerprint`.
    - Adding, removing, or reordering entries in `allowed` (or changing a bot's tiers, `contactMode`, or `p0Fallback`): re-detect available agents/models via `harness/<harness>.md`, confirm the updated frame with the owner, update `ownerApproval` (`ref`, `date`, and `fingerprint` from `--print-fingerprint`), preview with `--dry-run`, then apply.
-3. **Communication, SOUL, or memory changes:** re-render `config/comms.md` with `scripts/apply-comms.mjs`, and follow [`references/soul-and-memory.md`](references/soul-and-memory.md) for any `SOUL.md` or memory edit (an owner's direct instruction counts as confirmation for that exact edit; everything else needs a confirmed before/after diff).
+3. **Communication, SOUL, or memory changes:** re-render `config/comms.md` with `node scripts/apply-comms.mjs --frame <frame-path>`, and follow [`references/soul-and-memory.md`](references/soul-and-memory.md) for any `SOUL.md` or memory edit (an owner's direct instruction counts as confirmation for that exact edit; everything else needs a confirmed before/after diff).
 
 ## Mode 3: `audit` (Read-Only)
 
 Write nothing in this mode. Inspect every bot in scope and report findings grouped by bot:
 
-1. **Config presence and drift:** run `scripts/apply-comms.mjs --frame <frame-path> --check` and `scripts/apply-models.mjs --frame <frame-path> --check`. Both write nothing, exit `0` when valid and in sync, exit `1` on an invalid frame or fingerprint mismatch, and exit `2` on missing or drifted generated files.
+1. **Config presence and drift:** run `node scripts/apply-comms.mjs --frame <frame-path> --check` and `node scripts/apply-models.mjs --frame <frame-path> --check`. Both write nothing, exit `0` when valid and in sync, exit `1` on an invalid frame or fingerprint mismatch, and exit `2` on missing or drifted generated files.
 2. **Model availability:** compare every entry in the frame against currently available agents/models from `harness/<harness>.md` and flag any unavailable agent or model.
 3. **SOUL hygiene:** check each bot's `SOUL.md` against every item in the checklist in [`references/soul-and-memory.md`](references/soul-and-memory.md).
 4. **Memory health:** check `MEMORY.md`, topic files, and lessons for stale, duplicated, or misplaced lines per [`references/soul-and-memory.md`](references/soul-and-memory.md).
@@ -73,6 +73,6 @@ Write nothing in this mode. Inspect every bot in scope and report findings group
 
 A later automatic job may switch a tier's (or a bot's custom `own` pool's) `current` choice **only** among the entries already listed in `allowed` in the approved frame:
 
-1. Run `scripts/apply-models.mjs --frame <frame-path> --set-current <tier> --agent <a> --model <m> [--effort <e>]` (or `--set-current own --bot <name> ...`). The script validates the entire frame and refuses any choice outside `allowed` with exit `1` before writing anything.
+1. Run `node scripts/apply-models.mjs --frame <frame-path> --set-current <tier> --agent <a> --model <m> [--effort <e>]` (or `--set-current own --bot <name> ...`). The script validates the entire frame and refuses any choice outside `allowed` with exit `1` before writing anything.
 2. Update affected bots' own defaults in the harness using the command in `harness/<harness>.md`.
 3. Any model, agent, or effort outside the approved frame requires the owner via `setup-bots change`.
