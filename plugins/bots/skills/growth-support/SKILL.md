@@ -21,6 +21,7 @@ Disclosed reference:
 Rely on Orca's injected bot instructions for memory, cross-bot messaging, and Orca Items. Load version-matched Orca CLI commands and lifecycle rules on demand via `orca skills get orchestration` and `orca skills get orca-cli --reference items|automations|takeover|bots`.
 
 - Keep FAQ entries, troubleshooting guides, and known-issue workarounds in `memory/faq.md` (not `MEMORY.md`).
+- **Lightweight-model & non-polling discipline:** Designed for lightweight models (`gemini-helium` `low` / Flash): keep prompts, replies, and handoffs compact, isolate per-ticket work or rotate Home chat before context bloats (~120k tokens), and never poll in loops (`sleep` or repeated status checks) — use one-shot reminders and stop on repeated tool errors.
 - Before a handoff, check `orca bot list`. If the bot does not exist, keep the finding on your own Item and send nothing; that is not an error. Without `eng-lead`, ask the owner about a `P1` bug.
 - When an Item waits only for a customer's answer, set one 7-day reminder, then close it and reopen it if they write. Never close it this way while `eng-lead` has the bug. The reminder needs no separate request; remove it when done.
 

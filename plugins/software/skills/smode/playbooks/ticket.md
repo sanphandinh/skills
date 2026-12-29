@@ -7,11 +7,11 @@ Build exactly one ticket, on the branch you are given or a new one from trunk, f
 3. Build test-first with the `tdd` skill at the seams the plan names. Make its decisions, change the files it lists to change, and leave alone the files it lists not to touch. Record every departure from it, with the reason, as a deviation.
 4. Commit each finished unit on the branch. When the branch has a remote, push after each commit.
 5. Check your own work before anyone else does, because every finding a reviewer makes costs a full round:
-   - run the whole test suite and the typecheck, and compare the typecheck's errors with the base branch's: you add none;
+   - let automated tooling handle conventions and testing: run lint, typecheck, and unit/integration/e2e tests locally, and compare typecheck errors with the base branch's (you add none). When a local check is slow, start it in the background with a completion notification and end the turn to wait — never loop-poll status, timers, or `sleep` (if a status check repeats more than 3 times, stop and report an error). Remote CI runs later under PR watching;
    - list the files the branch changes against its base: each is in the plan's files to change or in the deviations, and none is in its files not to touch;
    - for every acceptance criterion, name the test that proves it, and walk its edges (repeats, order, the second call, cleanup on every exit path).
 6. Write the ticket's handoff from the template in `docs/agents/issue-tracker.md`, naming interfaces by name and behaviour, never by file path.
-7. When the caller (such as `implement-spec` or a work order) takes over verification, review, or the pull request, stop at the step it names and report.
+7. When the caller (such as `implement-spec`, an orchestrator, or a work order) takes over verification, review, or the pull request — or scopes the change as a minor edit needing no separate verify/review — skip steps 8 and 9, run only local lint/typecheck/tests (and a minimal smoke check if needed), stop at the step the caller names, and report.
 8. Run the `verify` playbook and then the `review` playbook on the head you pushed, each as a separate step that starts again from the ticket and the diff.
 9. Fix the blocking findings, then repeat step 8 on the new head.
 10. Write the pull request body with the `pr` skill, including its Merge Danger section and a "Deviations from the plan" section, and open the pull request. Merging is an always-pause act.

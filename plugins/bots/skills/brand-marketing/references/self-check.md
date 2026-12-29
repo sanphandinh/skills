@@ -1,6 +1,6 @@
 # Self-Check
 
-Run this on the finished file before any draft leaves you. Mark each line pass, fail, or not applicable, with one line of evidence, such as a frame time or a source. Fix every fail and check the whole list again; send only a draft with no fail left.
+Run this on the finished file before any draft leaves you, on a **dedicated verify worker (`gemini-helium` `low`)** — never inside Home chat. Run automated coordinate / red-frame safe-area and audio scripts first, then inspect raw frames/images in small batches (**≤6 images per turn**) under the **≤40 turns / <150k tokens** session cap. Mark each line pass, fail, or not applicable, with one line of evidence, such as a frame time or a source. Fix every fail and check the whole list again; send only a draft with no fail left.
 
 **Every draft**
 

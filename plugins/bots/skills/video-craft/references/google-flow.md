@@ -62,3 +62,4 @@ For a series, use JSON. Keep `subject` identical, and change only `action`, `env
 - **Check a bad clip second by second before you make it again.** If seconds 0 to 2 are good and second 3 breaks, keep the good two and play them at 0.7x to 0.8x in the assembly.
 - **Do not use Flow's speech for Vietnamese:** tones go wrong, sound gets filtered, and lips do not match. Ask for ambient sound only, or mute the clip, and add the approved voice in the assembly.
 - Work at a person's pace and use no unknown third-party plugin for batches: both put the account at risk.
+- Keep each Flow browser session to one small batch (max 1 video or 3–4 scenes, ≤40 tool turns, <150k tokens), write a manifest of saved clip paths in scratch, and close the session. Generate AI scenes in-house with Flow within available quota (do not outsource AI scene generation to Muse).

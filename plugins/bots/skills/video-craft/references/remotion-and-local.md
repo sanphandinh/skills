@@ -15,7 +15,7 @@ Measured 2026-12-25: Remotion rendered a 1080p video in about 15 seconds on our 
 ## Set up Remotion
 
 - Create the project in a scratch folder or a separate workspace, with `remotion`, `@remotion/cli`, and `@remotion/transitions`. Remotion's official agent skills (`npx remotion skills add`) may help; add them to that project only.
-- Keep assets in `public/` (logo, fonts, captures, voice `.wav` files, music, effects), and text and timings in data files, apart from the components, so the next video can reuse them.
+- Keep assets in `public/` (logo, fonts, captures, voice `.wav` files, music, effects), and text and timings in data files, apart from the components. Never reuse creative layouts or visual templates across videos, **but reuse technical utility scripts** (F0/loudnorm/whisper checks, contact-sheet builders, red-frame coordinate/safe-area validators).
 - **Compute every position from its index and `frame`.** `Math.random()` flickers, because frames render in parallel.
 
 ## Motion

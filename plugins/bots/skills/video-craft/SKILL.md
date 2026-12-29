@@ -19,7 +19,10 @@ Disclosed references, read when the step needs them:
 
 - **Read this product's values from its profile** in the bot's memory (`memory/products/<product>.md`): the tools and accounts allowed, approved voices, viewer, customs, words and images to avoid, and logo files. Use only the account the profile names, and check which one is active before you make anything. Ask through `ops-chief` for a missing value.
 - **Tool facts go stale.** Every limit, credit cost, price, model name, and plan feature in the references was gathered on 2026-12-25. Recheck it in the tool or on its official page before you plan around it, and keep the newer value, with its date, in the bot's memory. Confirm with the tool's own credit counter before a large batch.
-- **Work outside the bot's home.** Create projects and install packages in a scratch folder or a separate workspace.
+- **Work outside the bot's home & split sessions cleanly.** Create projects and install packages in a scratch folder or a separate workspace. Run **1 browser session = 1 tool and 1 small batch** (Flow alone, Vids alone, or Drive alone; max 1 video or 3–4 scenes) under a hard cap of **≤40 tool turns and <150k tokens per session**. At batch end, write a manifest of output file paths in scratch and close the session.
+- **No polling & 2-strike circuit-breaker:** Never poll in loops; wait for async completion. If the same tool, CLI, or browser error repeats **2 times in a row**, stop trial-and-error, verify syntax/state once, and if it still fails, capture the state and report back to Home.
+- **Creative variety vs. technical utility reuse:** Never repeat creative formats, layouts, or templates across videos, **but reuse technical utility scripts** (F0/loudnorm/whisper audio checks, contact-sheet builders, red-frame coordinate/safe-area validators) so you do not rewrite tooling every run.
+- **Muse rule:** Generate AI scenes in-house with Google Flow within available quota; use Muse only for post-production editing/assembly when faster than building in-house — never send briefs asking Muse to generate AI scenes.
 - Give AI tools synthetic data only, never a customer's.
 
 ## Which tool for which part
@@ -43,4 +46,4 @@ The steps are those of `video-standard.md`; this is what to add at each.
 3. **Stills:** for AI people, make the identity card first, then each scene's start frame from it. Put all stills on one overview sheet with the safe area drawn on it: in a 1080×1920 frame, x 120 to 840 and y 288 to 1108.
 4. **Voices:** make the numbered samples. After the owner chooses, make the full voice, run the sound checks in `google-vids.md`, and time every sentence; those times fix the cuts.
 5. **Motion and sound:** make people and mood in Flow, one action per clip; assemble everything else in Remotion or the local build. Export captions as an `.srt` file too.
-6. **Self-check:** make a contact sheet from the exported MP4 itself and look at it at phone size. In the draft, also name any AI watermark, that music and effects are unheard, and which AI label the owner must switch on.
+6. **Self-check:** run on a dedicated verify worker (`gemini-helium` `low`): run coordinate/safe-area and audio scripts first, then make a contact sheet from the exported MP4 itself and inspect raw frames in small batches (≤6 images per turn) at phone size. In the draft, also name any AI watermark, that music and effects are unheard, and which AI label the owner must switch on.
