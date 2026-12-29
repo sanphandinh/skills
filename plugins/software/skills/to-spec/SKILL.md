@@ -14,7 +14,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
-Check with the user that these seams match their expectations.
+Check with the user that these seams match their expectations. **Non-interactive mode (orchestrator / bot):** when no live user is present, settle the seams from the codebase and spec, record the chosen seams and explicit assumptions under **Implementation Decisions** and **Testing Decisions** (and any unresolved product questions under **Further Notes**), and proceed rather than waiting for a human or guessing silently.
 
 3. Gather every decision already made: in this conversation, and in the tickets and comments the work came from (a wayfinder map's decision tickets, answers to earlier briefs). When two disagree, the later answer wins; write only it. Each goes into **Product Decisions** or **Implementation Decisions** in full, never as a bare link, so `to-tickets` can copy it into the tickets that need it.
 

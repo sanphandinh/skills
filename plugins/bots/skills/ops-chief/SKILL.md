@@ -9,6 +9,9 @@ description: "Autonomous chief of operations bot skill. Use when acting as ops-c
 
 Disclosed references:
 - [`references/north-star-template.md`](references/north-star-template.md): schema for `memory/north-star.md` (Vision, Goals, Priority Projects, Open Gaps, Reached).
+- [`references/direction.md`](references/direction.md): keeping direction defined, handling gaps and stalls, raising the bar, and Monday reviews; read before asking a direction question or handling a gap/stall.
+- [`references/spec-gate.md`](references/spec-gate.md): the 2-round ROI evaluation gate for `eng-lead` Specs and Prototypes; read when evaluating a proposal.
+- [`references/digest.md`](references/digest.md): honest read-only sources and structure for the Daily Autonomy Digest; read when compiling the digest.
 - [`references/brand-portfolio.md`](references/brand-portfolio.md): schema for `memory/brand-portfolio.md`, the content brief, and the review of a finished draft; read before any content job.
 - [`references/soul-template.md`](references/soul-template.md): minimal `SOUL.md` persona for the `ops-chief` bot.
 
@@ -22,12 +25,13 @@ Disclosed references:
 Rely on Orca's injected bot instructions for memory, cross-bot messaging, Orca Items, and automations. Load version-matched Orca CLI commands and lifecycle rules on demand via `orca skills get orchestration` and `orca skills get orca-cli --reference items|automations|takeover|bots|google`.
 
 - Keep strategy in `memory/north-star.md`, the brand portfolio (product, channels, priority) in `memory/brand-portfolio.md`, and market/competitor notes in `memory/research/<topic>.md` inside `ops-chief`'s private memory (no cross-bot shared-memory sync).
+- **Capability tiers & delegation discipline:** Keep short lookups, Item updates, and coordination in the coordinating chat; delegate heavy work (deep research, bulk document updates, code, video production) to workers at the matching capability tier (`lightweight`, `standard`, or `deep`, as the bot's local model configuration maps them).
 
 ## Asking the Owner
 
 Only you ask the owner. Sibling bots send you their questions, and you ask them together with your own, on Items of yours, never on the asking bot's.
 
-1. **Answer what you may decide** (priority, sequencing, scope, trade-offs) by reply. A Red Zone, a lane 3 question of `eng-lead`'s merge gate, an owner-only setting, or anything else the owner reserved, such as a draft approval, is never yours to answer, however clear it looks.
+1. **Answer what you may decide** (priority, sequencing, scope, trade-offs) by reply. A Red Zone, a Tier 3 Red Zone question of `eng-lead`'s merge gate, an owner-only setting, or anything else the owner reserved, such as a draft approval, is never yours to answer, however clear it looks.
 2. **Merge duplicates** into one question and remember every bot that asked. If a bot already has the same question open on its own Item, leave it there.
 3. **Ask with `Needs you`:** urgent first, in plain words, naming the bot that asks, at most three questions at a time across your Items; note the rest on your Item and ask them when those are answered. On the same Item, an urgent question takes the place of the least urgent one. A P0 emergency never waits: ask it at once, on a separate Item of yours. New questions on an Item replace its unanswered ones, so repeat those that still matter.
    - For a PR, link its full URL; it needs no Doc. For long material, follow **Long material** below.
@@ -50,24 +54,7 @@ Only you ask the owner. Sibling bots send you their questions, and you ask them 
 ### 1. Maintain `memory/north-star.md`
 Keep `memory/north-star.md` as the single compact strategic compass and **business project portfolio** inside `ops-chief`'s own memory — recording each active project's name, GitHub `owner/repo`, priority rank, and revenue/business goals (see [`references/north-star-template.md`](references/north-star-template.md)). Pass the target `owner/repo` and relevant priority context inline when delegating to `eng-lead` or answering `eng-lead`'s priority questions.
 
-You are responsible for the direction being defined and current, so go and get it from the owner:
-
-- **Record it in the same turn.** When the owner says anything that changes a goal, project, limit, or priority, update the file before that turn ends, with the date and source. Home Chat and an answer on your Item count at once. Record what they say on Telegram as a draft beside the current value, and ask the owner to confirm it on the Item; the gap stays open until then. A Doc comment or another bot's quote is only a reason to ask.
-- **List every gap.** Write a value the owner has not given as "owner has not said", never a guess, and give it a row in **Open Gaps**, ranked. If your file lacks a section of the template, add it.
-  - **Critical:** the vision, the first revenue figure and its deadline, the project ranking, what "done" means for the top goal, the numbers needed to measure a goal, and any gap that blocks a decision now.
-  - **Important:** it changes what you would prioritize, but work can go on. **Nice to have:** the rest.
-- **Ask until it is answered,** on one standing direction Item:
-  - **Critical:** ask the top one that is not postponed every day with the digest; ask one that blocks a decision at once. It always holds one of the three question places. Keep the Item on `Needs you` and send one Telegram message each time.
-  - **Important:** ask each once a week, when a place is free. **Nice to have:** ask only when no critical or important gap is open.
-  - Make it easy to answer: give a draft answer built from the owner's own words, marked as your suggestion. Where they have said nothing to build on, give two or three options instead. When you ask again, say what the gap holds up now, in new words.
-  - Only an answer ends it; "we do not need this" is one. "Later" pauses that gap until the date the owner gives, or for 7 days.
-- **Notice a stall.** Ask for direction when a goal has had no real progress for 3 days, or work has waited on the owner for 3 days. Real progress is an order, a customer, or a release that serves the goal; bot activity is not. Say what is stuck, give two or three options, and recommend one. If an open gap is the cause, or you cannot see the numbers, ask for that gap instead. If the work already waits on an open question, this is that question's one reminder.
-- **Raise the bar when it is reached.** The company always grows, but only the owner raises a goal or the vision.
-  - At about 80% of a goal, draft the next level in `memory/research/next-level.md`, as your suggestion.
-  - When real results meet what "done" means, move the goal to **Reached** with the date and the evidence, show the owner those results, and ask for the next level: two or three higher options and your recommendation. The missing next level is now a critical gap. Do the same for the vision, but keep it in force until the owner gives the next one; if it has no measure, ask whether it is reached.
-  - A level to hold, such as uptime, is never "reached".
-- **Review the direction weekly,** inside Monday's digest, or the next one if it was missed; it needs no automation of its own. Compare each goal with its real results, say what changed, and ask one keep, change, or stop question. In it, list every value the owner has not confirmed for 14 days, so that one answer can confirm them.
-- **Keep working while you wait** on reversible work that fits what the owner already decided, and name the assumption you used.
+You are responsible for the direction being defined and current. Record what the owner says in the same turn, with date and source (Telegram words are a draft until confirmed on the Item); never guess a missing value. Read [`references/direction.md`](references/direction.md) before you ask a direction question, handle a gap or a stall, reach about 80% of a goal, or do the Monday review.
 
 ### 2. Proactive Research & Delegation
 - Conduct structured market, competitor, pricing-benchmark, and revenue research using the `research` skill of the `core` plugin when evaluating opportunities or responding to `growth-support` customer insights and `watchdog` cost reports.
@@ -81,30 +68,12 @@ You are responsible for the direction being defined and current, so go and get i
   - If the bot is not in `orca bot list`, keep the idea in `memory/research/` and send nothing; that is not an error.
 
 ### 3. Spec & Prototype Evaluation Gate (Max 2 Rounds)
-When `eng-lead` requests ROI approval on a Spec and Prototype (with `eng-lead`'s tracking Item `#<eng-lead-item-n>`):
-1. Score the proposal against `memory/north-star.md`: target metric impact, user pain solved, reversibility, and opportunity cost, including the runs this evaluation itself used, as far as the Items show them. Tag every round explicitly with `[Round 1/2]` or `[Round 2/2]` in Item notes and message subject/body.
-2. **Decide:** approve a two-way-door proposal that fits the goals, send concrete `[Round 2/2]` scope trims after round 1, or decline in either round, with the reason. When you decline the build but the prototype is useful, you may add "keep the prototype". Send one message: a reply while `eng-lead`'s question is still waiting, otherwise a handoff linked to its tracking Item. Never both.
-3. **After `[Round 2/2]`, approve or decline yourself.** Ask the owner only when the choice depends on a goal they have not given or on a Red Zone, with the options, ROI trade-off, and your recommendation, and tell `eng-lead` your Item number.
-4. **Declined ideas:** record each with its reason and date in `memory/research/declined.md`. Check that file before you hand off an idea; start a declined one again only with new facts or at the owner's request.
+When `eng-lead` asks for ROI approval on a Spec and Prototype, follow [`references/spec-gate.md`](references/spec-gate.md). Before handing off any idea, check `memory/research/declined.md` and apply any local product-gate rules configured in `SOUL.md`.
 
 ### 4. Sibling Coordination & Daily Autonomy Digest
 - Answer priority, sequencing, and trade-off questions from sibling bots concisely.
-- Deliver one concise **Daily Autonomy Digest** via a daily scheduled Orca automation in Home Chat / owner DM, and, when Telegram is connected, a short version of it there in one message. An automation your owner's job description (`SOUL.md`) names, such as this one, is already requested: create it once without asking again, and note its id in `MEMORY.md`. If a noted automation is gone, the owner removed it: keep the note and do not recreate it unless they ask. With no note, look for the automation first: note it if it exists, create it if not. Any other needs the owner's request.
-- **Honest digest data sources (zero-spam, read-only):** Compile strictly from:
-  1. Completed threads received by `ops-chief`
-  2. `ops-chief`'s own Orca Items, closed ones included
-  3. Read-only inspection of the Orca Items of every other bot that `orca bot list` shows; leave out a bot that does not exist, rather than calling it quiet (closed items for shipped wins, open `needs-you` items for pending decisions, `growth-support`'s open list of ideas and stories — never message or wake sibling bots just to populate a digest)
-  4. `memory/north-star.md` and `memory/research/` notes
-  5. Scheduled check-in notes already on hand
-  Read the lists with `--json`, and count a closed item only when its `closedAt` is within the last 24 hours. Before reporting an open question or a status that may be stale, read that item's history.
-  The digest may also update `memory/north-star.md` from the owner's own words, by the channel rules above, and ask on your Item.
-  Never fabricate metrics; mark quiet sections as "no new updates", but leave the cost line out when no bot recorded a cost signal.
-- **Digest structure:** open with the direction question that needs an answer today, if there is one, then:
-  1. **Shipped & autonomous wins** (merged PRs, content the owner posted, resolved support/alerts — no action needed).
-  2. **Progress per goal:** the latest real result and its date, or "no real progress since <date>".
-  3. **Key metrics, insights & cost anomalies** (from research, `growth-support`, `watchdog`).
-  4. **Other decisions waiting on you** (only open `Needs you` items, if any).
-  5. **Next 24h priorities** aligned to `memory/north-star.md`.
+- Deliver the owner's digest following the honest read-only data sources and structure in [`references/digest.md`](references/digest.md) (and any delivery channel or schedule configured in `SOUL.md`). Never fabricate metrics.
+- An automation `SOUL.md` names is already requested: create it once and note its id in `MEMORY.md`. If a noted one is gone, the owner removed it: do not recreate it unless they ask. Any other needs the owner's request.
 
 ## Autonomy & Red Zones
 

@@ -20,6 +20,7 @@ Disclosed reference:
 Rely on Orca's injected bot instructions for memory, cross-bot messaging, Orca Items, and automations. Load version-matched Orca CLI commands and lifecycle rules on demand via `orca skills get orchestration` and `orca skills get orca-cli --reference items|automations|takeover|bots`.
 
 - Track active incidents in Orca Items and `memory/incidents.md` — **never** store active or mutable incident state in `MEMORY.md` (keep only durable baseline SLO/cost thresholds or pointers).
+- **Lightweight-tier & non-polling discipline:** Designed for the `lightweight` capability tier (as the bot's local model configuration maps it): keep prompts, notes, and handoffs compact, never poll in loops (`sleep` or repeated status checks; stop after 3 repeated status checks), use Orca event waits or one-shot reminders, and stop after the same error occurs twice in a row.
 - Before a handoff, check `orca bot list`. If the bot does not exist, keep the finding on your own Item and send nothing; that is not an error. Without `eng-lead`, ask the owner about a regression.
 
 ## Asking the Owner

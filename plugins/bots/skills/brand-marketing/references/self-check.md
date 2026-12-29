@@ -1,6 +1,6 @@
 # Self-Check
 
-Run this on the finished file before any draft leaves you. Mark each line pass, fail, or not applicable, with one line of evidence, such as a frame time or a source. Fix every fail and check the whole list again; send only a draft with no fail left.
+Run this on the finished file before any draft leaves you, on a **dedicated verify worker** (`lightweight` capability tier, as the bot's local model configuration maps it) — never inside Home chat. Run automated coordinate / red-frame safe-area and audio scripts first, then inspect raw frames/images in small batches (**≤6 images per turn**). Mark each line pass, fail, or not applicable, with one line of evidence, such as a frame time or a source. Fix every fail and check the whole list again; send only a draft with no fail left.
 
 **Every draft**
 
@@ -19,6 +19,8 @@ Run this on the finished file before any draft leaves you. Mark each line pass, 
 - [ ] It is clear whose video it is: closing card (official logo, name largest, what it does, address), corner mark after the opening seconds, and logo and name on the cover.
 - [ ] Every important word is readable at phone size. Look at one frame per scene, scaled down to a phone.
 - [ ] The actions match the real product.
+- [ ] Every red highlight box is computed mathematically from the live element's `getBoundingClientRect()` (saved at capture time) plus exact crop/scale math — never eyeballed — with 6 to 10 px clearance, zero text clipping, zero overlap onto neighboring buttons, and pointer arrow tips placed at the bottom-right corner of buttons (never covering button text).
+- [ ] Every individual still (and 0.5-second frames on animated/scrolled scenes) was opened and inspected at full resolution in small batches (≤6 images per turn, never only an overview sheet), with a one-line check logged per red box naming the enclosed element and confirming no text clipping.
 - [ ] It is 1080 or more on the short side, read from the file itself, and has captions. If it goes to both short-form and normal players, there is a vertical and a landscape version, each composed for its frame and checked on its own.
 - [ ] You looked through it from start to end.
 - [ ] Loudness is measured, and a machine transcript matches the script. The draft says that accent, naturalness, and laughter are unchecked and asks the owner to listen.

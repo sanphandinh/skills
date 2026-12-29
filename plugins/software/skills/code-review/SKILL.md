@@ -1,16 +1,18 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (logic, architecture, security, and documented repo standards) and Spec (does the code match what the originating issue/spec asked for?). Defaults to one sequential pass; splits into parallel sub-agents only for large or multi-module diffs. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 argument-hint: "[<fixed point: commit, branch, tag or PR>]"
 disable-model-invocation: true
 ---
 
 Two-axis review of the changes since a fixed point the user supplies:
 
-- **Standards**: does the code conform to this repo's documented coding standards?
+- **Standards & Security**: does the code conform to this repo's documented architecture/coding standards and hold up on logic and security?
 - **Spec**: does the code faithfully implement the originating issue / spec?
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
+Automated linters, type checkers, and test suites own formatting, conventions, and test execution; do not spend review effort re-checking what tooling already enforces. Focus on **logic, architecture, spec conformance, and security**.
+
+By default, run **both axes in one sequential pass** inside the current session (Standards & Security first, then Spec), keeping the two reports strictly separate under `## Standards` and `## Spec`. When the caller asks for a single pass, always run one sequential pass whatever the diff size; otherwise split into **two parallel read-only sub-agents** only when the diff exceeds **400 changed lines of code**. Start any spawned sub-agent with a fresh context window.
 
 The issue tracker should have been provided to you. If not, tell the user to run the `setup-software-context` skill. Follow `docs/agents/response-language.md` for natural language. If that file is missing, use the language of the user's latest message when there is one; otherwise the language of the ticket or spec when it has prose, else the latest human comment on it, else English.
 
@@ -57,25 +59,24 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-### 4. Spawn both sub-agents in parallel
+### 4. Run both axes (single pass by default; parallel sub-agents only on large diffs)
 
-Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
+- **Default (single pass, or ≤400 changed lines of code):** run the Standards & Security brief yourself first, then the Spec brief, in one sequential pass, keeping the two reports strictly separate. When the caller asks for a single pass, use this path regardless of size.
+- **Large diff (>400 changed lines of code, when the caller did not ask for a single pass):** issue both read-only sub-agent calls together in the foreground (default read-only kind, on the session's model; pass no model) and aggregate the reports they return. If sub-agents are unavailable, fall back to the single sequential pass.
 
-**Standards sub-agent prompt** should include:
+**Standards & Security brief** (also used as the Standards sub-agent prompt):
 
 - Both diff commands and the commit list.
-- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything a formatter, linter, or type checker already enforces. Review this one axis only: do not comment on whether the change matches its spec, another reviewer owns that. Do not edit files."
+- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (when delegating to a sub-agent).
+- The brief: "Report, per file/hunk where relevant: (a) security risks (auth/access checks, secrets/PII exposure, injection, unsafe dependencies/config); (b) logic or architectural defects and every place the diff violates a documented standard (cite file + rule); and (c) any baseline smell you spot (name it and quote the hunk). Distinguish hard violations from judgement calls: security defects and documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything a formatter, linter, or type checker already enforces. Review this one axis only: do not comment on whether the change matches its spec. Do not edit files."
 
-**Spec sub-agent prompt** should include:
+**Spec brief** (also used as the Spec sub-agent prompt):
 
 - Both diff commands and the commit list.
 - The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Review this one axis only: do not comment on style or conventions, another reviewer owns that. Do not edit files."
+- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Review this one axis only: do not comment on style or conventions. Do not edit files."
 
-If the spec is missing, skip the Spec sub-agent and note this in the final report.
-
-**Which sub-agents to use:** give each axis to its own read-only sub-agent, the harness's default kind, on the session's model; pass no model. If sub-agents are not available at all, run the Standards axis yourself, then the Spec axis, with the same briefs, and keep the two reports separate.
+If the spec is missing, skip the Spec axis and note "no spec available" in the final report.
 
 ### 5. Aggregate
 

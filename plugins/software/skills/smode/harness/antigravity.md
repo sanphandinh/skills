@@ -21,7 +21,8 @@ Read a skill's `SKILL.md` with the file tool, or with the shell when the file to
 
 | smode action | Antigravity |
 |---|---|
-| Start a skill's sub-agent | `invoke_subagent` with `TypeName` (`research` for reading and searching only — read-only, no network — or `self` for work that writes or runs commands), a `Role` of two to five words, `Prompt`, and `Model: "inherit"`. Keep `inherit` unless the user asks for another tier (other tiers failed through T3). |
+| Start a skill's sub-agent | `invoke_subagent` with `TypeName` (`research` for reading and searching only — read-only, no network — or `self` for work that writes or runs commands), a `Role` of two to five words, `Prompt`, and `Model`. Use a lightweight tier (`flash` or `gemini-helium`) for reading, searching, and lightweight checks; use `Model: "inherit"` for deep reasoning. If a host rejects a non-`inherit` tier, fall back to `Model: "inherit"` and note it. |
+| Run long local checks (lint, typecheck, tests, build) | `run_command` with `NotificationTimeoutSeconds`, then end the turn so the system wakes you on completion. Never poll in a loop with `manage_task` `status`, `schedule`, or shell `sleep`; if a status check repeats more than 3 times without completion, stop and report an error. |
 | A separate checkout for a skill's sub-agent | `Workspace: "share"` (preferred: shares repo storage like a git worktree) or `Workspace: "branch"` (isolated clone). |
 | Ask the user | `ask_question` with `questions`, each a `question` and its `options` (no numbers and no "Other": the UI adds both), and `is_multi_select` when several fit. Without the tool, ask in the reply and end the turn. |
 | Open a todo list | Keep the list in the reply and update it at each step. |

@@ -26,7 +26,7 @@ If the checkout does not build or start as is, fix that or report it precisely b
 
 ## 2. Write the doc
 
-`docs/agents/verify.md` has these sections, each from what the interview found, with no placeholders left:
+Keep the root `docs/agents/verify.md` **under 8 KB** so verifiers load only what they need. Put the shared sections below in `docs/agents/verify.md`, and split detailed per-feature recipes into `docs/agents/verify/<feature>.md` so a verifier reads only the feature file(s) the PR touches. Leave no placeholders:
 
 - **Launch:** the exact command, how to tell it is ready, and teardown.
 - **Doctor:** one read-only check that this instance is worth driving (process up, expected build, port owned by this run).
@@ -34,7 +34,7 @@ If the checkout does not build or start as is, fix that or report it precisely b
 - **Evidence:** what to capture and where it goes. Exercise the real user path, not internal setters or test-only endpoints; capture the action and the resulting state; check side effects alongside what is visible.
 - **Cleanup:** stop only what this run started, and keep the evidence.
 - **Untracked needs:** each one, and which feature checks depend on it, so a verifier knows when a worktree cannot run a check and reports that instead of skipping it.
-- **Feature map:** the top three to five user-facing features (from routes, commands, menus, docs). For each: what it is, every way a user reaches it, the exact drive steps with the observable result that proves it works, and its gotchas. A journey whose precondition the seed data lacks fails, and the reason goes in its gotchas; never weaken a journey to make it pass.
+- **Feature map:** a compact index in `docs/agents/verify.md` naming the top three to five user-facing features and pointing to `docs/agents/verify/<feature>.md` for detailed drive steps (inline only if the whole file stays comfortably under 8 KB). Each feature entry covers what it is, every way a user reaches it, the exact drive steps with the observable result that proves it works, and its gotchas. A journey whose precondition the seed data lacks fails, and the reason goes in its gotchas; never weaken a journey to make it pass.
 
 ## 3. Prove the doc before handing it over
 
