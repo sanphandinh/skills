@@ -75,8 +75,8 @@ and load in every workspace. Do **not** run `agy plugin install ~/src/sanphan-sk
 ### OpenCode, and any harness without plugins
 
 ```bash
-# Every core and software skill; the exclusions keep the model-invoked `bots` skills out.
-npx skills add sanphandinh/skills --skill '*' --exclude eng-lead ops-chief brand-marketing growth-support watchdog video-craft -a opencode
+# Every core and software skill; the exclusions keep the `bots` skills out.
+npx skills add sanphandinh/skills --skill '*' --exclude eng-lead ops-chief brand-marketing growth-support watchdog video-craft setup-bots -a opencode
 ```
 
 `-a opencode`, `-a cursor` and `-a antigravity` all write `.agents/skills/`
@@ -121,7 +121,7 @@ Follow three strict guardrails when installing `bots`:
 2. **Never overwrite or break Orca's `.agents/skills` or `.claude/skills` symlinks:** Always pass `-p -a universal` inside `~/.orca/bots/<bot>/`. `-a universal` writes into the canonical `.agents/skills` path (following Orca's symlink into `skills/<bot>`), preserves both `.agents/skills` and `.claude/skills`, avoids `-a '*'` (which creates extra unused agent directories), and avoids `-a claude-code` (non-canonical path). Use a direct symlink from a local checkout (`ln -s ~/src/sanphan-skills/plugins/bots/skills/<bot> ~/.orca/bots/<bot>/skills/<bot>`) **only** during local development/authoring of this repository.
 3. **Keep `core` and `software` installed globally or via project plugins:** Workers spawned by `eng-lead` in project Git worktrees rely on `smode` and its playbooks (reading each repo's `<repo>/docs/agents/`), without copying skills into project repos.
 
-**Orca-managed bot home files:** Never manually edit `~/.orca/bots/<bot>/AGENTS.md`, `CLAUDE.md`, or `bot.json` — Orca regenerates and overwrites those files automatically. Put persona boundaries in `~/.orca/bots/<bot>/SOUL.md` (using that skill's `references/soul-template.md`), bot workflows in `skills/<bot>/SKILL.md`, structured/mutable state in `memory/<topic>.md`, and dated one-line durable facts (or lightweight runtime defaults) only in `MEMORY.md` (removing or replacing lines via `orca bot memory forget --fact '<its words>'`).
+**Orca-managed bot home files & generated config:** Never manually edit `~/.orca/bots/<bot>/AGENTS.md`, `CLAUDE.md`, or `bot.json` — Orca regenerates and overwrites those files automatically. Run the `setup-bots` skill (`setup`, `change`, or read-only `audit`) to generate `~/.orca/bots/<bot>/config/comms.md` and `~/.orca/bots/<bot>/config/models.md` outside `skills/` (so skill updates never overwrite them), validate the owner-approved model frame via `scripts/apply-models.mjs`, and review `~/.orca/bots/<bot>/SOUL.md` with before/after diff confirmation. Put bot workflows in `skills/<bot>/SKILL.md`, structured/mutable state in `memory/<topic>.md`, and dated one-line durable facts (or lightweight runtime defaults) only in `MEMORY.md` (removing or replacing lines via `orca bot memory forget --fact '<its words>'`).
 
 ## Running the factory
 

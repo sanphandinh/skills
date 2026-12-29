@@ -45,7 +45,7 @@ Renames, copy/docs, minor CSS, routine non-sensitive config, test additions/fixe
 
 Contained feature changes with a spec or acceptance criteria that change UI or a user-facing flow, **≤400 changed lines of code**, and touch nothing in Tier 3.
 
-- **Flow:** Author (short plan → code → local lint/tests via async background) → **1 Verify session** (`lightweight` capability tier, as the bot's local model configuration maps it, checking only the touched feature against the spec) → Trust + Content Screen + CI green → Merge.
+- **Flow:** Author (short plan → code → local lint/tests via async background) → **1 Verify session** (`lightweight` capability tier, read from `config/models.md`, checking only the touched feature against the spec) → Trust + Content Screen + CI green → Merge.
 - **Skip Blind Code Review.**
 
 ### Tier 3: Complex or Sensitive (3 sessions total)
@@ -131,4 +131,4 @@ Then:
 
 1. Run the other gates first (Verify if runtime changed, then Combined Review; or Combined Review first for pre-execution / Trunk-only review cases as Gate 3 specifies), so the owner approves a commit that has already passed. For Trunk-only review cases, wait for owner approval before Verify checks out or runs `<head-sha>`.
 2. Ask as **Asking the Owner** in `SKILL.md` says, with the PR URL, repo, head SHA, the exact Red Zone reason and files, the status of each gate, the combined review's verdict with every open point and note for the owner, any missing-key request for the same work, for an enabling PR the real-check result and production-value status, and the options `Approve and merge`, `Request changes`, `Close PR`. When Gate 1 fails, offer `I will merge it by hand` in place of `Approve and merge`.
-3. Only the owner's own answer counts, checked as step 3 there says. It clears the named reason on that exact `<head-sha>` and nothing else (any new commit, docs included, ends it and needs a new approval); run any remaining gates, then merge.
+3. Only the owner's own answer counts, checked as **Asking the Owner** and `config/comms.md` say. It clears the named reason on that exact `<head-sha>` and nothing else (any new commit, docs included, ends it and needs a new approval); run any remaining gates, then merge.

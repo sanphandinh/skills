@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "harness": "orca",
+  "ownerApproval": {
+    "ref": "REPLACE_WITH_OWNER_APPROVAL_REF",
+    "date": "2026-01-01"
+  },
+  "tiers": {
+    "lightweight": {
+      "allowed": [
+        { "agent": "example-agent", "model": "example-fast", "effort": "low" }
+      ],
+      "current": { "agent": "example-agent", "model": "example-fast", "effort": "low" }
+    },
+    "standard": {
+      "allowed": [
+        { "agent": "example-agent", "model": "example-standard", "effort": "medium" }
+      ],
+      "current": { "agent": "example-agent", "model": "example-standard", "effort": "medium" }
+    },
+    "deep": {
+      "allowed": [
+        { "agent": "example-agent", "model": "example-deep", "effort": "high" }
+      ],
+      "current": { "agent": "example-agent", "model": "example-deep", "effort": "high" }
+    }
+  },
+  "bots": {
+    "eng-lead": {
+      "home": "/path/to/bots/eng-lead",
+      "ownTier": "standard",
+      "workerTiers": ["lightweight", "standard", "deep"]
+    },
+    "ops-chief": {
+      "home": "/path/to/bots/ops-chief",
+      "ownTier": "standard",
+      "workerTiers": ["lightweight", "standard", "deep"]
+    },
+    "brand-marketing": {
+      "home": "/path/to/bots/brand-marketing",
+      "ownTier": "standard",
+      "workerTiers": ["lightweight", "standard", "deep"]
+    },
+    "growth-support": {
+      "home": "/path/to/bots/growth-support",
+      "ownTier": "lightweight",
+      "workerTiers": ["lightweight"]
+    },
+    "watchdog": {
+      "home": "/path/to/bots/watchdog",
+      "ownTier": "lightweight",
+      "workerTiers": ["lightweight"]
+    }
+  }
+}
