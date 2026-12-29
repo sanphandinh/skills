@@ -188,6 +188,70 @@ test("6. Exact non-code path list keeps latest/inspector/block/clock as code and
   assert.equal(cli.stdout.trim(), "2");
 });
 
+test("7. Price/amount/fee/cost numeric literals catch price changes while keeping small geometry/animation amount clean", () => {
+  const diff = [
+    "diff --git a/src/billing/plans.ts b/src/billing/plans.ts",
+    "--- a/src/billing/plans.ts",
+    "+++ b/src/billing/plans.ts",
+    "@@ -1,0 +1,11 @@",
+    "+const price = 99000;",
+    "+const a = { amount: 99000 };",
+    "+const b = { price: '0' };",
+    "+const c = { planPrice: 99_000, 'unit_price': '99.000' };",
+    "+const d = { serviceFee: 15000, shipping_cost: '30.000' };",
+    "+const anim = { amount: 0.5 };",
+    "+const step = { amount: 2 };",
+    "+const coffee = 500;",
+    "+const caprice = 100;",
+    "+const zoom = { amount: 1.25 };",
+    "+const ratio = { fee: 0.2 };",
+  ].join("\n");
+
+  const { findings } = screenDiffText(diff, { useExternalScanner: false });
+  assert.deepEqual(findings, [
+    { file: "src/billing/plans.ts", line: 1, category: "money-payments-pricing", side: "+" },
+    { file: "src/billing/plans.ts", line: 2, category: "money-payments-pricing", side: "+" },
+    { file: "src/billing/plans.ts", line: 3, category: "money-payments-pricing", side: "+" },
+    { file: "src/billing/plans.ts", line: 4, category: "money-payments-pricing", side: "+" },
+    { file: "src/billing/plans.ts", line: 5, category: "money-payments-pricing", side: "+" },
+  ]);
+});
+
+test("8. Currency amounts in locale/content/html files trigger money category without counting as code lines", () => {
+  const diff = [
+    "diff --git a/locales/vi.json b/locales/vi.json",
+    "--- a/locales/vi.json",
+    "+++ b/locales/vi.json",
+    "@@ -1,0 +1,4 @@",
+    '+  "pro": "99.000đ / năm",',
+    '+  "plus": "199.000 ₫",',
+    '+  "usd": "$4.99",',
+    '+  "note": "2 đường thẳng và 3 điểm",',
+    "diff --git a/content/pricing.html b/content/pricing.html",
+    "--- a/content/pricing.html",
+    "+++ b/content/pricing.html",
+    "@@ -1,0 +1,2 @@",
+    "+<p>Only 12€ or 250000 VND</p>",
+    "+<p>USD 9.99</p>",
+    "diff --git a/docs/guide.md b/docs/guide.md",
+    "--- a/docs/guide.md",
+    "+++ b/docs/guide.md",
+    "@@ -1,0 +1,1 @@",
+    "+Example price is $9.99 or 99.000đ.",
+  ].join("\n");
+
+  const { findings, stats } = screenDiffText(diff, { useExternalScanner: false });
+  assert.deepEqual(findings, [
+    { file: "locales/vi.json", line: 1, category: "money-payments-pricing", side: "+" },
+    { file: "locales/vi.json", line: 2, category: "money-payments-pricing", side: "+" },
+    { file: "locales/vi.json", line: 3, category: "money-payments-pricing", side: "+" },
+    { file: "content/pricing.html", line: 1, category: "money-payments-pricing", side: "+" },
+    { file: "content/pricing.html", line: 2, category: "money-payments-pricing", side: "+" },
+  ]);
+  // locales/vi.json and content/pricing.html are non-code; docs/guide.md is non-code -> 0 code lines
+  assert.equal(stats.codeLines, 0);
+});
+
 test("flags plaintext secrets in docs/tests while ignoring behavioral categories there", () => {
   const fakeKey = ["AIza", "SyA1234567890abcdefghijklmnopqrstuv"].join("");
   const diff = [

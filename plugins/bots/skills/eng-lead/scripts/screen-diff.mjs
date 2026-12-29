@@ -22,6 +22,20 @@ export function isNonCodePath(file) {
   return NON_CODE_DIR_RE.test(file) || NON_CODE_EXT_RE.test(file) || NON_CODE_FILE_RE.test(file);
 }
 
+// Locale/content/HTML files scanned ONLY for displayed currency amounts (still excluded from codeLines when non-code).
+const MONEY_DISPLAY_EXCLUDE_RE = /(?:^|\/)(?:docs|__tests__|tests|test|__snapshots__|e2e|cypress|playwright)\/|\.(?:md|mdx|test\.[A-Za-z0-9]+|spec\.[A-Za-z0-9]+|e2e\.[A-Za-z0-9]+)$/i;
+const MONEY_DISPLAY_INCLUDE_RE = /(?:^|\/)(?:i18n|locales|content)\/|\.(?:strings|xcstrings|po|html?)$/i;
+
+function isMoneyDisplayPath(file) {
+  return !MONEY_DISPLAY_EXCLUDE_RE.test(file) && MONEY_DISPLAY_INCLUDE_RE.test(file);
+}
+
+const CURRENCY_AMOUNT_PATTERNS = [
+  /(?:\$|€)\s*\d[\d.,_]*/,
+  /\b(?:USD|VND|VNĐ)\s*\d[\d.,_]*/i,
+  /\b\d[\d.,_]*\s*(?:[kKmM]\s*)?(?:₫|đ(?![A-Za-zÀ-ỹ])|VNĐ(?![A-Za-zÀ-ỹ])|VND\b|USD\b|\$|€)/i,
+];
+
 // Placeholder check is applied ONLY to the extracted secret value, never the full line.
 const PLACEHOLDER_VALUE_RE =
   /^(?:<[^>]+>|(?:\$\{[^}]+\})|(?:.*(?:example|placeholder|dummy|changeme|your[_-]|fake[_-]|sample[_-]|xxxx+|0000+).*))$/i;
@@ -55,6 +69,8 @@ const CATEGORY_PATTERNS = [
       /\b(?:stripe|checkout\.sessions|paymentIntents|payment_intent|StoreKit|SKPayment|BillingClient|RevenueCat|inAppPurchase|verifyReceipt|refunds?\.create|createCheckoutSession|unit_amount|price_id|subscription_id|billing_portal|chargeCustomer|processPayment|createRefund|in_app_purchase|pricing_tier)\b/i,
       /\biap_[a-z0-9_]+\b/i,
       /\b(?:plan[_-]?price|planPrice|unit[_-]?price|unitPrice|total[_-]?amount|totalAmount|payment[_-]?amount|paymentAmount|price[_-]?cents|priceCents|priceVnd|amountVnd|currency)\s*[:=]/i,
+      /(?:^|[^A-Za-z0-9_])["']?(?:[A-Za-z0-9_-]*?(?:[_-][Pp]rice|[a-z0-9]Price)|[Pp]rice)["']?\s*[:=]\s*["']?\d[\d_.,]*["']?(?=[\s,;)}\]]|$)/,
+      /(?:^|[^A-Za-z0-9_])["']?(?:[A-Za-z0-9_-]*?(?:[_-](?:[Aa]mount|[Ff]ee|[Cc]ost)|[a-z0-9](?:Amount|Fee|Cost))|[Aa]mount|[Ff]ee|[Cc]ost)["']?\s*[:=]\s*["']?(?:\d{3,}|\d{1,3}(?:[_.,]\d{3})+)["']?(?=[\s,;)}\]]|$)/,
       /\b(?:vietqr|buildVietQr|napas|sepay|payos|momo|vnpay|zalopay|bank[_-]?transfer|wire[_-]?transfer|qr[_-]?pay(?:ment)?|transfer[_-]?content)\b/i,
       /\b(?:payment[_-]?status|paymentStatus|order[_-]?payment|orderPayment|checkout[_-]?url|checkoutUrl|checkout[_-]?session|checkoutSession|is[_-]?paid|isPaid|mark(?:As)?Paid|paid[_-]?at|paidAt|webhook[_-]?signature)\b/i,
     ],
@@ -162,6 +178,11 @@ export function screenDiffText(diffText, { useExternalScanner = true } = {}) {
 
     // Secrets are ALWAYS scanned, including in comments, docs, and tests.
     if (matchesSecret(content)) addFinding(file, lineNum, "plaintext-secrets", side);
+
+    // Displayed currency amounts in locale/content/HTML files (money category only; does not affect codeLines).
+    if (isMoneyDisplayPath(file) && CURRENCY_AMOUNT_PATTERNS.some((re) => re.test(content))) {
+      addFinding(file, lineNum, "money-payments-pricing", side);
+    }
 
     if (nonCode) return;
     if (COMMENT_LINE_RE.test(content)) return;
