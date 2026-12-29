@@ -2,70 +2,43 @@
 // Validate an owner-approved bot model frame and render each bot's config/models.md.
 //
 // Usage:
-//   node apply-models.mjs --frame <path> [--dry-run] [--check]
+//   node apply-models.mjs --frame <path> [--dry-run] [--check] [--print-fingerprint]
 //   node apply-models.mjs --frame <path> --set-current <tier> --agent <a> --model <m> [--effort <e>] [--dry-run]
+//   node apply-models.mjs --frame <path> --set-current own --bot <name> --agent <a> --model <m> [--effort <e>] [--dry-run]
 //
+// Exit codes: 0 = ok, 1 = validation/argument/write error, 2 = drift or missing file on --check.
 // Zero external dependencies; safe when invoked through a symlink and with paths containing spaces.
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import {
+  AGENT_RE,
+  BOT_NAME_RE,
+  CONTACT_MODES,
+  DEFAULT_HARNESS_DIR,
+  EFFORT_RE,
+  EXIT_DRIFT,
+  EXIT_ERROR,
+  EXIT_OK,
+  HARNESS_NAME_RE,
+  MODEL_RE,
+  PLACEHOLDER_RE,
+  TIERS,
+  choiceKey,
+  computeApprovalFingerprint,
+  executeWritesAtomically,
+  formatChoice,
+  formatDiff,
+  isMainModule,
+  isPlainObject,
+  isValidDate,
+  listSupportedHarnesses,
+  normalizeChoice,
+  resolveBotHome,
+  validateBotHome,
+} from "./lib.mjs";
 
-export const TIERS = ["lightweight", "standard", "deep"];
-export const HARNESS_OWNED_FILES = new Set(["AGENTS.md", "CLAUDE.md", "bot.json"]);
-
-const REAL_SCRIPT_PATH = fs.realpathSync(fileURLToPath(import.meta.url));
-const SKILL_ROOT = path.resolve(path.dirname(REAL_SCRIPT_PATH), "..");
-export const DEFAULT_HARNESS_DIR = path.join(SKILL_ROOT, "harness");
-
-const BOT_NAME_RE = /^[a-z0-9][a-z0-9-]*$/;
-const HARNESS_NAME_RE = /^[a-z0-9][a-z0-9-]*$/;
-const AGENT_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-const MODEL_RE = /^[A-Za-z0-9][A-Za-z0-9._:/-]*$/;
-const EFFORT_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
-const PLACEHOLDER_RE = /(?:<[^>]+>|REPLACE_WITH|^\s*(?:TODO|TBD|PENDING|NONE|N\/A|PLACEHOLDER)\s*$)/i;
-
-export function listSupportedHarnesses(harnessDir = DEFAULT_HARNESS_DIR) {
-  if (!fs.existsSync(harnessDir)) return [];
-  return fs
-    .readdirSync(harnessDir)
-    .filter((f) => f.endsWith(".md"))
-    .map((f) => f.slice(0, -3))
-    .sort();
-}
-
-function isPlainObject(v) {
-  return typeof v === "object" && v !== null && !Array.isArray(v);
-}
-
-function isValidDate(str) {
-  if (typeof str !== "string") return false;
-  const m = str.match(DATE_RE);
-  if (!m) return false;
-  const year = Number(m[1]);
-  const month = Number(m[2]);
-  const day = Number(m[3]);
-  const d = new Date(Date.UTC(year, month - 1, day));
-  return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
-}
-
-export function normalizeChoice(entry) {
-  return {
-    agent: entry.agent,
-    model: entry.model,
-    ...(entry.effort ? { effort: entry.effort } : {}),
-  };
-}
-
-export function choiceKey(entry) {
-  return `${entry.agent}\0${entry.model}\0${entry.effort ?? ""}`;
-}
-
-export function formatChoice(entry) {
-  return entry.effort ? `${entry.agent} / ${entry.model} (effort: ${entry.effort})` : `${entry.agent} / ${entry.model}`;
-}
+export { TIERS, computeApprovalFingerprint, listSupportedHarnesses };
 
 function validateChoice(entry, label, errors) {
   if (!isPlainObject(entry)) {
@@ -114,7 +87,10 @@ function validateChoicePool(pool, label, errors) {
   }
 }
 
-export function validateFrame(frame, { harnessDir = DEFAULT_HARNESS_DIR } = {}) {
+export function validateFrame(
+  frame,
+  { harnessDir = DEFAULT_HARNESS_DIR, frameDir = process.cwd(), checkFingerprint = true } = {},
+) {
   const errors = [];
   if (!isPlainObject(frame)) {
     return { ok: false, errors: ["frame must be a JSON object"] };
@@ -133,7 +109,7 @@ export function validateFrame(frame, { harnessDir = DEFAULT_HARNESS_DIR } = {}) 
 
   // Owner approval reference validation
   if (!isPlainObject(frame.ownerApproval)) {
-    errors.push("ownerApproval: missing required owner approval reference ({ ref, date })");
+    errors.push("ownerApproval: missing required owner approval reference ({ ref, date, fingerprint })");
   } else {
     const ref = typeof frame.ownerApproval.ref === "string" ? frame.ownerApproval.ref.trim() : "";
     if (!ref || PLACEHOLDER_RE.test(ref)) {
@@ -171,20 +147,8 @@ export function validateFrame(frame, { harnessDir = DEFAULT_HARNESS_DIR } = {}) 
         errors.push(`bots.${botName}: must be an object`);
         continue;
       }
-      if (typeof bot.home !== "string" || !bot.home.trim() || bot.home.includes("\0")) {
-        errors.push(`bots.${botName}.home: must be a non-empty directory path`);
-      } else {
-        const resolved = path.resolve(bot.home);
-        const target = path.join(resolved, "config", "models.md");
-        const base = path.basename(target);
-        if (HARNESS_OWNED_FILES.has(base)) {
-          errors.push(`bots.${botName}.home: target path collides with harness-owned file ${base}`);
-        }
-        if (seenTargets.has(target)) {
-          errors.push(`bots.${botName}.home: duplicate output target ${target}`);
-        }
-        seenTargets.add(target);
-      }
+
+      validateBotHome(botName, bot.home, frameDir, "models.md", seenTargets, errors);
 
       const hasOwnTier = bot.ownTier !== undefined;
       const hasOwn = bot.own !== undefined;
@@ -212,6 +176,24 @@ export function validateFrame(frame, { harnessDir = DEFAULT_HARNESS_DIR } = {}) 
           }
         }
       }
+
+      if (bot.contactMode !== undefined && !CONTACT_MODES.includes(bot.contactMode)) {
+        errors.push(`bots.${botName}.contactMode: must be one of ${CONTACT_MODES.join(", ")}`);
+      }
+      if (bot.p0Fallback !== undefined && typeof bot.p0Fallback !== "boolean") {
+        errors.push(`bots.${botName}.p0Fallback: must be a boolean`);
+      }
+    }
+  }
+
+  // Approval fingerprint check (catches accidental unapproved edits to allowed lists / bot assignments)
+  if (checkFingerprint && isPlainObject(frame.ownerApproval)) {
+    const expected = computeApprovalFingerprint(frame);
+    const actual = typeof frame.ownerApproval.fingerprint === "string" ? frame.ownerApproval.fingerprint.trim() : "";
+    if (!actual || actual !== expected) {
+      errors.push(
+        `ownerApproval.fingerprint: mismatch (got ${actual ? `"${actual}"` : "missing"}, expected "${expected}"; record the new fingerprint only after owner approval)`,
+      );
     }
   }
 
@@ -226,10 +208,11 @@ export function renderBotModelsMd(botName, bot, frame) {
   const lines = [
     `# Bot Model Config (\`${botName}\`)`,
     "",
-    `Generated by \`setup-bots\` from the owner-approved model frame. Do not edit by hand; update via \`setup-bots\` or the routing script.`,
+    `Generated by \`setup-bots\` from the owner-approved model frame. Do not edit by hand; update via \`setup-bots\` or \`scripts/apply-models.mjs\`.`,
     "",
     `- **Harness:** \`${frame.harness}\``,
     `- **Owner approval:** ${frame.ownerApproval.ref} (${frame.ownerApproval.date})`,
+    `- **Approval fingerprint:** \`${frame.ownerApproval.fingerprint}\``,
     `- **Own model (${ownLabel}):** ${formatChoice(ownPool.current)}`,
     `- **Own allowed choices:** ${ownPool.allowed.map(formatChoice).join("; ")}`,
     "",
@@ -256,52 +239,21 @@ export function renderBotModelsMd(botName, bot, frame) {
   return lines.join("\n");
 }
 
-export function formatDiff(filePath, oldText, newText) {
-  const oldLines = oldText === null ? [] : oldText.split("\n");
-  const newLines = newText.split("\n");
-  const out = [`--- ${oldText === null ? "/dev/null" : filePath}`, `+++ ${filePath}`];
-  const max = Math.max(oldLines.length, newLines.length);
-  for (let i = 0; i < max; i++) {
-    const a = oldLines[i];
-    const b = newLines[i];
-    if (a === b) continue;
-    if (a !== undefined) out.push(`-${a}`);
-    if (b !== undefined) out.push(`+${b}`);
-  }
-  return out.join("\n");
-}
-
-function writeFileAtomic(targetPath, content) {
-  const dir = path.dirname(targetPath);
-  fs.mkdirSync(dir, { recursive: true });
-  const base = path.basename(targetPath);
-  const tmpPath = path.join(dir, `.${base}.${process.pid}.${crypto.randomBytes(6).toString("hex")}.tmp`);
-  try {
-    fs.writeFileSync(tmpPath, content, "utf8");
-    fs.renameSync(tmpPath, targetPath);
-  } catch (err) {
-    try {
-      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
-    } catch {
-      // ignore cleanup error
-    }
-    throw err;
-  }
-}
-
 export function applyModels({
   framePath,
   dryRun = false,
   checkOnly = false,
+  printFingerprint = false,
   setCurrent = null,
   harnessDir = DEFAULT_HARNESS_DIR,
 } = {}) {
   if (!framePath) {
-    return { ok: false, errors: ["missing required --frame <path>"], reports: [], diffs: [] };
+    return { ok: false, exitCode: EXIT_ERROR, errors: ["missing required --frame <path>"], reports: [], diffs: [] };
   }
   const resolvedFramePath = path.resolve(framePath);
+  const frameDir = path.dirname(resolvedFramePath);
   if (!fs.existsSync(resolvedFramePath)) {
-    return { ok: false, errors: [`frame file not found: ${resolvedFramePath}`], reports: [], diffs: [] };
+    return { ok: false, exitCode: EXIT_ERROR, errors: [`frame file not found: ${resolvedFramePath}`], reports: [], diffs: [] };
   }
 
   let rawFrameText;
@@ -310,91 +262,190 @@ export function applyModels({
     rawFrameText = fs.readFileSync(resolvedFramePath, "utf8");
     frame = JSON.parse(rawFrameText);
   } catch (err) {
-    return { ok: false, errors: [`failed to parse frame JSON: ${err.message}`], reports: [], diffs: [] };
+    return { ok: false, exitCode: EXIT_ERROR, errors: [`failed to parse frame JSON: ${err.message}`], reports: [], diffs: [] };
   }
 
-  const initialCheck = validateFrame(frame, { harnessDir });
+  if (printFingerprint) {
+    const check = validateFrame(frame, { harnessDir, frameDir, checkFingerprint: false });
+    if (!check.ok) {
+      return { ok: false, exitCode: EXIT_ERROR, errors: check.errors, reports: [], diffs: [] };
+    }
+    return { ok: true, exitCode: EXIT_OK, errors: [], reports: [computeApprovalFingerprint(frame)], diffs: [] };
+  }
+
+  const initialCheck = validateFrame(frame, { harnessDir, frameDir, checkFingerprint: true });
   if (!initialCheck.ok) {
-    return { ok: false, errors: initialCheck.errors, reports: [], diffs: [] };
+    return { ok: false, exitCode: EXIT_ERROR, errors: initialCheck.errors, reports: [], diffs: [] };
   }
 
   let updatedFrameText = null;
   if (setCurrent) {
-    const { tier, agent, model, effort } = setCurrent;
-    if (!TIERS.includes(tier)) {
-      return { ok: false, errors: [`--set-current: unknown tier "${tier}" (allowed: ${TIERS.join(", ")})`], reports: [], diffs: [] };
-    }
+    const { tier, bot: targetBot, agent, model, effort } = setCurrent;
     const candidate = normalizeChoice({ agent, model, effort });
-    const pool = frame.tiers[tier];
-    const allowedMatch = pool.allowed.find((e) => choiceKey(e) === choiceKey(candidate));
-    if (!allowedMatch) {
-      return {
-        ok: false,
-        errors: [`--set-current: choice (${formatChoice(candidate)}) is outside the approved frame for tier "${tier}"`],
-        reports: [],
-        diffs: [],
-      };
+    if (tier === "own") {
+      if (!targetBot) {
+        return {
+          ok: false,
+          exitCode: EXIT_ERROR,
+          errors: ["--set-current own requires --bot <name>"],
+          reports: [],
+          diffs: [],
+        };
+      }
+      const botCfg = frame.bots[targetBot];
+      if (!botCfg) {
+        return {
+          ok: false,
+          exitCode: EXIT_ERROR,
+          errors: [`--bot: unknown bot "${targetBot}"`],
+          reports: [],
+          diffs: [],
+        };
+      }
+      if (!botCfg.own) {
+        return {
+          ok: false,
+          exitCode: EXIT_ERROR,
+          errors: [`--bot "${targetBot}" uses shared tier "${botCfg.ownTier}", not a custom own pool`],
+          reports: [],
+          diffs: [],
+        };
+      }
+      const allowedMatch = botCfg.own.allowed.find((e) => choiceKey(e) === choiceKey(candidate));
+      if (!allowedMatch) {
+        return {
+          ok: false,
+          exitCode: EXIT_ERROR,
+          errors: [`--set-current own: choice (${formatChoice(candidate)}) is outside the approved frame for bot "${targetBot}"`],
+          reports: [],
+          diffs: [],
+        };
+      }
+      frame = structuredClone(frame);
+      frame.bots[targetBot].own.current = normalizeChoice(allowedMatch);
+    } else {
+      if (targetBot) {
+        return {
+          ok: false,
+          exitCode: EXIT_ERROR,
+          errors: ["--bot may only be used with --set-current own"],
+          reports: [],
+          diffs: [],
+        };
+      }
+      if (!TIERS.includes(tier)) {
+        return {
+          ok: false,
+          exitCode: EXIT_ERROR,
+          errors: [`--set-current: unknown tier "${tier}" (allowed: ${TIERS.join(", ")}, own)`],
+          reports: [],
+          diffs: [],
+        };
+      }
+      const pool = frame.tiers[tier];
+      const allowedMatch = pool.allowed.find((e) => choiceKey(e) === choiceKey(candidate));
+      if (!allowedMatch) {
+        return {
+          ok: false,
+          exitCode: EXIT_ERROR,
+          errors: [`--set-current: choice (${formatChoice(candidate)}) is outside the approved frame for tier "${tier}"`],
+          reports: [],
+          diffs: [],
+        };
+      }
+      frame = structuredClone(frame);
+      frame.tiers[tier].current = normalizeChoice(allowedMatch);
     }
-    frame = structuredClone(frame);
-    frame.tiers[tier].current = normalizeChoice(allowedMatch);
-    const afterCheck = validateFrame(frame, { harnessDir });
+    const afterCheck = validateFrame(frame, { harnessDir, frameDir, checkFingerprint: true });
     if (!afterCheck.ok) {
-      return { ok: false, errors: afterCheck.errors, reports: [], diffs: [] };
+      return { ok: false, exitCode: EXIT_ERROR, errors: afterCheck.errors, reports: [], diffs: [] };
     }
     updatedFrameText = `${JSON.stringify(frame, null, 2)}\n`;
   }
 
-  if (checkOnly) {
-    return { ok: true, errors: [], reports: [`valid ${resolvedFramePath}`], diffs: [] };
-  }
-
-  // Prepare every render in memory before writing anything.
-  const frameDir = path.dirname(resolvedFramePath);
+  // Render every file in memory before touching disk.
   const plan = [];
   for (const botName of Object.keys(frame.bots).sort()) {
     const bot = frame.bots[botName];
-    const botHome = path.isAbsolute(bot.home) ? path.resolve(bot.home) : path.resolve(frameDir, bot.home);
+    const botHome = resolveBotHome(bot.home, frameDir);
     const targetPath = path.join(botHome, "config", "models.md");
     const content = renderBotModelsMd(botName, bot, frame);
-    const existing = fs.existsSync(targetPath) ? fs.readFileSync(targetPath, "utf8") : null;
+    let existing = null;
+    if (fs.existsSync(targetPath)) {
+      try {
+        existing = fs.readFileSync(targetPath, "utf8");
+      } catch (err) {
+        return {
+          ok: false,
+          exitCode: EXIT_ERROR,
+          errors: [`cannot read existing file ${targetPath}: ${err.message}`],
+          reports: [],
+          diffs: [],
+        };
+      }
+    }
     plan.push({ botName, targetPath, content, existing });
+  }
+
+  if (checkOnly) {
+    const driftErrors = [];
+    for (const item of plan) {
+      if (item.existing === null) driftErrors.push(`missing ${item.targetPath}`);
+      else if (item.existing !== item.content) driftErrors.push(`drift ${item.targetPath}`);
+    }
+    if (driftErrors.length) {
+      return { ok: false, exitCode: EXIT_DRIFT, errors: driftErrors, reports: [], diffs: [] };
+    }
+    return {
+      ok: true,
+      exitCode: EXIT_OK,
+      errors: [],
+      reports: [`valid ${resolvedFramePath}`, ...plan.map((p) => `in-sync ${p.targetPath}`)],
+      diffs: [],
+    };
+  }
+
+  const writes = [];
+  if (updatedFrameText !== null) {
+    writes.push({ targetPath: resolvedFramePath, content: updatedFrameText, existing: rawFrameText });
+  }
+  for (const item of plan) {
+    writes.push({ targetPath: item.targetPath, content: item.content, existing: item.existing });
   }
 
   const reports = [];
   const diffs = [];
 
-  if (updatedFrameText !== null && updatedFrameText !== rawFrameText) {
-    if (dryRun) {
-      reports.push(`would update ${resolvedFramePath}`);
-      diffs.push(formatDiff(resolvedFramePath, rawFrameText, updatedFrameText));
-    } else {
-      writeFileAtomic(resolvedFramePath, updatedFrameText);
-      reports.push(`updated ${resolvedFramePath}`);
+  if (dryRun) {
+    for (const w of writes) {
+      if (w.existing === w.content) {
+        reports.push(`unchanged ${w.targetPath}`);
+      } else {
+        reports.push(`${w.existing === null ? "would create" : "would update"} ${w.targetPath}`);
+        diffs.push(formatDiff(w.targetPath, w.existing, w.content));
+      }
     }
+    return { ok: true, exitCode: EXIT_OK, errors: [], reports, diffs };
   }
 
-  for (const item of plan) {
-    if (item.existing === item.content) {
-      reports.push(`unchanged ${item.targetPath}`);
-      continue;
-    }
-    if (dryRun) {
-      reports.push(`${item.existing === null ? "would create" : "would update"} ${item.targetPath}`);
-      diffs.push(formatDiff(item.targetPath, item.existing, item.content));
-    } else {
-      writeFileAtomic(item.targetPath, item.content);
-      reports.push(`${item.existing === null ? "created" : "updated"} ${item.targetPath}`);
-    }
+  const writeRes = executeWritesAtomically(writes);
+  if (!writeRes.ok) {
+    return { ok: false, exitCode: EXIT_ERROR, errors: writeRes.errors, reports: [], diffs: [] };
   }
 
-  return { ok: true, errors: [], reports, diffs };
+  for (const w of writes) {
+    if (w.existing === w.content) reports.push(`unchanged ${w.targetPath}`);
+    else reports.push(`${w.existing === null ? "created" : "updated"} ${w.targetPath}`);
+  }
+  return { ok: true, exitCode: EXIT_OK, errors: [], reports, diffs };
 }
 
 function usage() {
   return [
     "Usage:",
-    "  node apply-models.mjs --frame <path> [--dry-run] [--check]",
+    "  node apply-models.mjs --frame <path> [--dry-run] [--check] [--print-fingerprint]",
     "  node apply-models.mjs --frame <path> --set-current <tier> --agent <a> --model <m> [--effort <e>] [--dry-run]",
+    "  node apply-models.mjs --frame <path> --set-current own --bot <name> --agent <a> --model <m> [--effort <e>] [--dry-run]",
   ].join("\n");
 }
 
@@ -407,7 +458,9 @@ function runCli(argv = process.argv.slice(2)) {
         frame: { type: "string" },
         "dry-run": { type: "boolean", default: false },
         check: { type: "boolean", default: false },
+        "print-fingerprint": { type: "boolean", default: false },
         "set-current": { type: "string" },
+        bot: { type: "string" },
         agent: { type: "string" },
         model: { type: "string" },
         effort: { type: "string" },
@@ -416,24 +469,35 @@ function runCli(argv = process.argv.slice(2)) {
       strict: true,
     }));
   } catch (err) {
-    console.error(err.message);
+    console.error(`error: ${err.message}`);
     console.error(usage());
-    return 1;
+    return EXIT_ERROR;
   }
 
   if (values.help) {
     console.log(usage());
-    return 0;
+    return EXIT_OK;
+  }
+
+  const switchOnlyFlags = ["agent", "model", "effort", "bot"].filter((k) => values[k] !== undefined);
+  if (values["set-current"] === undefined && switchOnlyFlags.length > 0) {
+    console.error(`error: ${switchOnlyFlags.map((k) => `--${k}`).join(", ")} require --set-current`);
+    return EXIT_ERROR;
+  }
+  if (values.check && values["set-current"] !== undefined) {
+    console.error("error: --check cannot be combined with --set-current");
+    return EXIT_ERROR;
   }
 
   let setCurrent = null;
   if (values["set-current"] !== undefined) {
     if (!values.agent || !values.model) {
-      console.error("--set-current requires --agent and --model");
-      return 1;
+      console.error("error: --set-current requires --agent and --model");
+      return EXIT_ERROR;
     }
     setCurrent = {
       tier: values["set-current"],
+      bot: values.bot,
       agent: values.agent,
       model: values.model,
       effort: values.effort,
@@ -444,30 +508,22 @@ function runCli(argv = process.argv.slice(2)) {
     framePath: values.frame,
     dryRun: values["dry-run"],
     checkOnly: values.check,
+    printFingerprint: values["print-fingerprint"],
     setCurrent,
   });
 
   if (!res.ok) {
     for (const e of res.errors) console.error(`error: ${e}`);
-    return 1;
+    return res.exitCode ?? EXIT_ERROR;
   }
   for (const r of res.reports) console.log(r);
   for (const d of res.diffs) {
     console.log("");
     console.log(d);
   }
-  return 0;
+  return EXIT_OK;
 }
 
-function isMainModule() {
-  if (!process.argv[1]) return false;
-  try {
-    return fs.realpathSync(process.argv[1]) === REAL_SCRIPT_PATH;
-  } catch {
-    return false;
-  }
-}
-
-if (isMainModule()) {
+if (isMainModule(import.meta.url)) {
   process.exit(runCli());
 }

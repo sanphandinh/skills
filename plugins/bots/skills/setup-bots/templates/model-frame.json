@@ -3,7 +3,8 @@
   "harness": "orca",
   "ownerApproval": {
     "ref": "REPLACE_WITH_OWNER_APPROVAL_REF",
-    "date": "2026-01-01"
+    "date": "2026-01-01",
+    "fingerprint": "REPLACE_WITH_OUTPUT_OF_PRINT_FINGERPRINT"
   },
   "tiers": {
     "lightweight": {
@@ -29,27 +30,37 @@
     "eng-lead": {
       "home": "/path/to/bots/eng-lead",
       "ownTier": "standard",
-      "workerTiers": ["lightweight", "standard", "deep"]
+      "workerTiers": ["lightweight", "standard", "deep"],
+      "contactMode": "sibling",
+      "p0Fallback": false
     },
     "ops-chief": {
       "home": "/path/to/bots/ops-chief",
       "ownTier": "standard",
-      "workerTiers": ["lightweight", "standard", "deep"]
+      "workerTiers": ["lightweight", "standard", "deep"],
+      "contactMode": "single-contact",
+      "p0Fallback": false
     },
     "brand-marketing": {
       "home": "/path/to/bots/brand-marketing",
       "ownTier": "standard",
-      "workerTiers": ["lightweight", "standard", "deep"]
+      "workerTiers": ["lightweight", "standard", "deep"],
+      "contactMode": "sibling",
+      "p0Fallback": false
     },
     "growth-support": {
       "home": "/path/to/bots/growth-support",
       "ownTier": "lightweight",
-      "workerTiers": ["lightweight"]
+      "workerTiers": ["lightweight"],
+      "contactMode": "sibling",
+      "p0Fallback": true
     },
     "watchdog": {
       "home": "/path/to/bots/watchdog",
       "ownTier": "lightweight",
-      "workerTiers": ["lightweight"]
+      "workerTiers": ["lightweight"],
+      "contactMode": "sibling",
+      "p0Fallback": true
     }
   }
 }
