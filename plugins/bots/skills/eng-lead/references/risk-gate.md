@@ -52,7 +52,7 @@ Renames, copy/docs, minor CSS, routine non-sensitive config, test additions/fixe
 
 Contained feature changes with a spec or acceptance criteria that change UI or a user-facing flow, **≤400 changed lines of code**, and touch nothing in Tier 3.
 
-- **Flow:** Author (short plan → code → local lint/tests via async background) → **1 lightweight Verify session** against the spec (checking only the touched feature) → Trust + Content Screen + CI green → Merge.
+- **Flow:** Author (short plan → code → local lint/tests via async background) → **1 Verify session** (`lightweight` capability tier, as the bot's local model configuration maps it, checking only the touched feature against the spec) → Trust + Content Screen + CI green → Merge.
 - **Skip Blind Code Review.**
 
 ### Tier 3: Complex or Sensitive (3 sessions total)
