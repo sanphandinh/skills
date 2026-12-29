@@ -91,3 +91,11 @@ _Avoid_: fallback chain, model list
 **Candidate**:
 One model a route may run: `<provider>/<model>`, the provider being the model's maker, with `effort` and, when another service runs it, `via=<channel>`. Its id (without `effort`) names it in the factory's memory. Never a harness's own id.
 _Avoid_: target, model selector
+
+**Bot config**:
+The generated files `setup-bots` writes inside each bot's home, outside `skills/` (`config/comms.md` and `config/models.md`), so skill updates never overwrite them and bot skills stay harness-neutral (ADR-0009). Bots fail closed on missing `config/comms.md` and fall back to the harness default on missing `config/models.md`.
+_Avoid_: bot settings, skill config
+
+**Model frame**:
+The owner-approved JSON file recording, per capability tier (`lightweight`, `standard`, `deep`), an ordered `allowed` list of `{ agent, model, effort? }` choices, the `current` choice, each bot's mapping, and the owner's approval reference (ADR-0009). An automatic routing job may switch `current` only among `allowed` entries via `apply-models.mjs`; anything outside the frame requires the owner.
+_Avoid_: model config, routing table
