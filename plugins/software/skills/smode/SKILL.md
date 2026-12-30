@@ -54,7 +54,20 @@ Reversible work proceeds without asking: edits, local commits, branches, test ru
 
 **Always pause** before an irreversible or outward act: force-pushing a shared branch, deploying, deleting data, merging to trunk, messaging customers or other people. The user's explicit go for that act, in this session, is the only release.
 
+**No person to answer (bot or orchestrator session):** when a requirement is unclear in a way that would change behaviour, stop and return the question to the caller. Do not record an assumption and carry on. Reversible technical choices are still made and noted.
+
 No is an acceptable answer. When asked whether to do something, give your real judgment, including "this does not earn its place".
+
+## Self-check (before hand-off)
+
+Every playbook that writes code runs this before handing off:
+
+- Check the diff against the plan and constraints (files changed, files untouched, out of scope).
+- Check every acceptance criterion against a test or real run.
+- Check error paths and edge cases.
+- Look for the same mistake elsewhere in the change (especially when fixing a finding).
+
+Report a **Self-check** result and **Known issues**. Known issues must be empty before review: whoever knows of an issue sends it to the author first, never leaving it for the reviewer to find.
 
 ## Writing the reply
 

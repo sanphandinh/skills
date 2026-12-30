@@ -8,11 +8,11 @@ A reported defect: reproduce it, find its root cause, fix it there, and prove th
 4. When two fixes built on one premise have failed, write the premise down and test it directly before a third.
 5. For a broad fix (>3 files or structural changes), run a brief `plan-ticket` playbook pass first to lock down the file list, seam, and scope before editing code.
 6. On a new branch from trunk (never on trunk itself), fix test-first with the `tdd` skill: the reproduction becomes the regression test, red before the fix, green after.
-7. Run lint, typecheck, and the local unit/integration/e2e test suite. When a local check is slow, run it in the background with a completion notification and end the turn to wait — never loop-poll status, timers, or `sleep` (>3 repeated checks → stop and report an error). Remote CI runs later under PR watching.
-8. When the caller (an orchestrator or work order) takes over verification, review, or the pull request — or scopes the fix as a minor edit needing no separate verify/review — skip step 9, stop at the step the caller names after step 7 passes (plus a minimal smoke check if needed), and report.
-9. Run the `verify` playbook, then the `review` playbook, each as a separate step on the fix's head commit. Fix the blocking findings and repeat.
+7. Run lint, typecheck, and the local unit/integration/e2e test suite (run slow local checks in the background with a completion notification and wait — never loop-poll status, timers, or `sleep`; >3 repeated checks → stop and report an error), then complete **Self-check (before hand-off)** in `smode` `SKILL.md`.
+8. When the caller (an orchestrator or work order) takes over **review** and the pull request/merge, still run the `verify` playbook in this session (unless the caller scopes the fix as a minor edit needing no verify, or explicitly takes over verify too), finish the self-check with no open known issues, stop at the step the caller names, and report.
+9. Run the `verify` playbook in this session, then run the `review` playbook in a fresh session (one fresh read-only sub-agent; if the harness has none, start again from the ticket and the diff and say so). Fix blocking findings (checking for the same mistake elsewhere), re-verify affected criteria, and re-check with the same reviewer.
 10. Open the pull request with the `pr` skill. Merging is an always-pause act.
 
 Step 9 is never skipped unless step 8 ends early because the caller takes over later gates: the author's own checks are not an independent verdict.
 
-**Reply:** the symptom, how each reproduction criterion was measured, the root cause with its file and line, the fix, the reproduction before and after (measured), the verify and review verdicts with their commit, and the pull request link.
+**Reply:** the symptom, how each reproduction criterion was measured, the root cause with its file and line, the fix, the reproduction before and after (measured), the self-check result and known issues (empty before review), the verify and review verdicts with their commit, and the pull request link.

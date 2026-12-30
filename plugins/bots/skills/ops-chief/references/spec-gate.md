@@ -1,5 +1,7 @@
 # Spec & Prototype Evaluation Gate (Max 2 Rounds)
 
+Applies only to a new product or a large feature that needs more than one ticket or has an open product choice. Other clarified requests go straight to building.
+
 When `eng-lead` requests ROI approval on a Spec and Prototype (with `eng-lead`'s tracking Item `#<eng-lead-item-n>`):
 
 1. Score the proposal against `memory/north-star.md`: target metric impact, user pain solved, reversibility, and opportunity cost, including the runs this evaluation itself used, as far as the Items show them. Tag every round explicitly with `[Round 1/2]` or `[Round 2/2]` in Item notes and message subject/body.
