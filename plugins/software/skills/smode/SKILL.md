@@ -28,6 +28,15 @@ Do these three things before any other work:
 
 "The `tdd` skill" means: locate a folder named `tdd` holding a `SKILL.md` whose `name` is `tdd`, read the whole file, and follow it (reading the file also runs user-invoked skills a harness command refuses to start). Resolve any skill — including one named by another skill — in the order your harness doc lists under **Finding skills**, never by assuming one install layout. When no copy is found, say so, name the plugin from `skills-index.md`, and stop that step.
 
+## Keeping context small
+
+Every turn re-reads context, so authors and reviewers keep reads and turns lean:
+
+- **Locate before reading.** Covers code, test files, docs, and diffs: search, check an outline, or list a prior diff's files first, then read needed sections. Check size (e.g. `wc -c`): read whole only under ~8,000 characters, cap sections near that size, and read skill files whole (above).
+- **Keep change context complete.** Before changing a function, read that whole function and find its callers.
+- **Batch small calls.** Group independent searches, commands, and small reads in one turn, not several long files; make related edits before re-running checks.
+- **Scope tests and output.** While fixing, run only affected test files; run the full suite once before hand-off, and again only if code changes. If a feature only adds a case or raises a count in a long test file, note tests that loop over data as a follow-up instead of refactoring. Write verbose test, build, or browser output to a file; read only summary and failures.
+
 ## Triggers
 
 These fire inside any playbook, whenever the situation arises:

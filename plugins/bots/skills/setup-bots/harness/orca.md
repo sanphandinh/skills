@@ -60,7 +60,7 @@ Rely on Orca's injected bot instructions for memory, cross-bot messaging, Orca I
   ```
   - Use `--type handoff` to hand over another bot's job; `--type question` when the job stays yours.
   - Pass `--item <n>` only for the recipient's Item it is about.
-  - Pass `--chat new` to start a separate job in a new chat titled from `--subject`.
+  - Pass `--chat new` for every standalone job handoff (one job per chat, titled from `--subject`) so the main chat stays short and cheap.
 - **Answer waiting mail:**
   ```sh
   orca orchestration reply --id <msg_id> --body-file <file>
