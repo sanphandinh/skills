@@ -32,7 +32,7 @@ Do these three things before any other work:
 
 Everything read stays in context on every later turn, so keep reads targeted:
 
-- **Locate before reading.** Search the code, check a file outline, or inspect the last similar change's diff first, then read only the sections you need. Small files may be read whole; skill files are always read whole (above).
+- **Locate before reading.** Search the code, check a file outline, or inspect the last similar change's diff first, then read needed sections. Files under ~200 lines may be read whole; read longer files by section; skill files are always read whole (above).
 - **Keep change context complete.** Before changing a function, read that whole function and find its callers.
 - **Send long output to a file.** Write verbose test, build, or browser-check output to a file, then read only the summary and failures.
 
