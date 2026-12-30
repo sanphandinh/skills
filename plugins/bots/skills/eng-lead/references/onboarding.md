@@ -25,6 +25,6 @@ Before dispatching build, fix, or auto-merge work on `<owner>/<repo>`, confirm t
      - When trunk already has a real `verify.md`, tell the worker to leave it unchanged and add only what is missing.
      - The `setup-verification` skill proves `verify.md` from a fresh checkout of trunk, where the file does not exist yet. When the PR adds `verify.md`, tell the worker to prove it from a clean checkout of the PR's head commit instead.
      - If verification needs a Dev/Test key, prove `verify.md` on what runs without it and list the key's name under its untracked needs. If nothing can be proven without it, or it needs signing or production credentials, stop cleanly (do **NOT** fabricate a stub `verify.md` or edit application code) and ask the owner once, naming exactly what is missing, never asking for values in chat.
-   - Take the setup PR through Tier 3 (non-Red-Zone) of [`risk-gate.md`](risk-gate.md); it needs no owner approval when it passes. **Policy Comes from Trunk** there says what applies when trunk already has one of the two files or a stub.
+   - Take the setup PR through Level 3 (non-Red-Zone) of [`risk-gate.md`](risk-gate.md); it needs no owner approval when it passes. **Policy Comes from Trunk** there says what applies when trunk already has one of the two files or a stub.
 
 **Live repo discovery** and **Worker Rules** are defined in `SKILL.md` and its references.

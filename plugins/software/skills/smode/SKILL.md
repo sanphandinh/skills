@@ -62,9 +62,9 @@ No is an acceptable answer. When asked whether to do something, give your real j
 
 Every playbook that writes code runs this before handing off:
 
-- Check the diff against the plan and constraints (files changed, files untouched, out of scope).
-- Check every acceptance criterion against a test or real run.
-- Check error paths and edge cases.
+- List the files the branch changes against its base: every changed file is in the plan's files to change or in the deviations, none is on its files not to touch, and nothing violates the spec's constraints or out-of-scope list.
+- For every acceptance criterion, name the test or real run that proves it.
+- Walk the error paths and edges (repeats, order, the second call, cleanup on every exit path).
 - Look for the same mistake elsewhere in the change (especially when fixing a finding).
 
 Report a **Self-check** result and **Known issues**. Known issues must be empty before review: whoever knows of an issue sends it to the author first, never leaving it for the reviewer to find.

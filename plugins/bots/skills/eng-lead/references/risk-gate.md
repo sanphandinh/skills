@@ -1,6 +1,6 @@
-# Merge Gate (3-Tier PR Model)
+# Merge Gate (3-Level PR Model)
 
-Run this gate before merging any pull request. Auto-merge is on by default. `eng-lead` picks **Level 1 (Minor / Auto)**, **Level 2 (Standard Feature)**, or **Level 3 (Complex or Sensitive)** before dispatch using the rules below; after code is written, diff-based classification may only **raise** the level, never lower it. Red Zones inside Level 3 always ask the owner. When a fact is missing or unclear, take the stricter level.
+Run this gate before merging any pull request. Auto-merge is on by default. `eng-lead` picks **Level 1 (Minor / Auto)**, **Level 2 (Standard Feature)**, or **Level 3 (Complex or Sensitive)** before dispatch using the rules below; after code is written, diff-based classification may only **raise** the level, never lower it. Red Zones inside Level 3 always ask the owner. These are instructions to agents, not technical isolation; when a fact is missing or unclear, take the stricter level.
 
 | Level | Author session | Fresh reviewer session |
 |---|---|---|
@@ -52,7 +52,7 @@ Renames, copy/docs, minor CSS, routine non-sensitive config, test additions/fixe
 Contained feature changes with a spec or acceptance criteria that change UI or a user-facing flow, **≤400 changed lines of code**, and touch nothing in Level 3.
 
 - **Flow:** Author (build, lint, tests, **verify** in the same session, self-check) → `eng-lead` checks the verify table against the criteria (returns gaps to the author) → Trust + Content Screen + CI green → Merge.
-- **No reviewer session.** (For a PR no `eng-lead` worker wrote, one worker runs Verify.)
+- **No reviewer session.** (For a **trusted PR our workers did not write**, one worker runs Verify; a PR failing Trust is never run.)
 
 ### Level 3: Complex or Sensitive (2 sessions total: author + 1 fresh reviewer)
 
@@ -79,8 +79,8 @@ Any PR that is complex, has a content-screen hit (or screen script error), **or*
   - **Unknown parties:** untrusted author, fork, non-allowlisted repo owner, new MCP server, or registering an account.
   - **Stuck:** a gate that cannot pass, or still failing/conflicting after 2 fix cycles.
 
-- **Flow (PR written by `eng-lead`'s worker):** Author (plan, build, lint, tests, **verify** in the same session if runtime changed, self-check with no open known issues) → `eng-lead` checks verify table and review entry condition → **1 fresh combined Review + Security session** (never author or investigator; one sequential pass + [`security-review.md`](security-review.md), **no sub-agents**) → Trust + Content Screen + CI green → Merge (or Ask the Owner if Red Zone). Workers adding or updating a package still check **Dependencies** in `security-review.md` before installing.
-- **External PRs & pre-execution review:** A PR no `eng-lead` worker wrote (e.g. a trusted person) has no author session, so one worker runs Gate 2 Verify for it. Gate 3 runs **before** anything is checked out or run (including Verify) for **Trunk-only review** cases and for **dependency or build-script changes** on PRs no `eng-lead` worker wrote.
+- **Flow (PR written by `eng-lead`'s worker):** Author (plan, build, lint, tests, **verify** in the same session if runtime changed, self-check with 0 known issues) → `eng-lead` checks verify table and review entry condition → **1 fresh combined Review + Security session** (never author or investigator; one sequential pass + [`security-review.md`](security-review.md), **no sub-agents**; read-only from trunk checkout for Trunk-only cases) → Trust + Content Screen + CI green → Merge (or Ask the Owner if Red Zone). Workers adding/updating a package still check **Dependencies** in `security-review.md` before installing.
+- **Trusted PRs our workers did not write & untrusted PRs:** See Gate 2 and Gate 3 below — trusted PRs our workers did not write use 1 worker for Verify (after Gate 3, and after owner approval for Trunk-only cases); PRs failing Gate 1 Trust are **never run**, even with approval.
 
 ## Gates
 
@@ -99,17 +99,17 @@ Run only the gates required by the PR's level, on `<head-sha>`.
      gh api --paginate "repos/<owner>/<repo>/pulls/<pr-number>/commits" --jq '.[] | .sha + " " + (.author.login // "NO-LOGIN")'
      ```
    - Never run code from a PR that fails Trust, even with approval; the owner merges it by hand.
-   - Run the installed `scripts/screen-diff.mjs` (never from the PR) on `origin/<default-branch>...<head-sha>`. Accept clean **only** with exit `0` and `screen-diff: clean (...)`; empty output, empty diff, hit (exit `1`), or error (exit `2`) raises the PR to Level 3.
+   - Run the installed `scripts/screen-diff.mjs` (never from the PR) on `origin/<default-branch>...<head-sha>`. It prints only `file:line` and category (never the matched secret value) across added and removed lines, or `screen-diff: clean (...)`. Accept clean **only** with exit `0` and that clean line; empty output, empty diff, hit (exit `1`), or error (exit `2`) raises the PR to Level 3.
 2. **Verify (Level 2, and Level 3 when runtime changed).**
-   - **Author in the same session:** The author runs `smode` `verify` against trunk's `verify.md` (reading only touched `docs/agents/verify/<feature>.md` files, ignoring PR edits to `verify.md` except on a first setup PR). Answers one question: is each business criterion of the spec met? Does not judge code quality.
+   - **Author in the same session:** For PRs written by `eng-lead`'s worker, the author runs `smode` `verify` against trunk's `verify.md` (reading only touched `docs/agents/verify/<feature>.md` files, ignoring PR edits to `verify.md` except on a first setup PR). Answers one question: is each business criterion of the spec met? Does not judge code quality.
    - **Evidence:** The playbook's reply (per criterion: status, what was run, what was seen) is the evidence. `eng-lead` checks that table against the criteria and returns gaps to the author. Only `PASS`, or `PASS+NOTES` with no `fail`/`unverified` criterion and real execution evidence, counts.
-   - **External PRs:** When no `eng-lead` worker wrote the PR, one worker runs `smode` `verify` in a fresh worktree at `<head-sha>` (after Gate 3 passes for pre-execution / Trunk-only review cases, and after owner approval for Trunk-only review cases).
+   - **Trusted PRs our workers did not write:** When a PR passes Gate 1 Trust and no `eng-lead` worker wrote it, one worker runs `smode` `verify` in a fresh worktree at `<head-sha>` (after Gate 3 passes for pre-execution / Trunk-only review cases, and after owner approval for Trunk-only review cases). **Never run Verify on a PR that fails Gate 1 Trust**, even with approval.
    - Skip Verify for Level 1 and non-runtime Level 3 changes.
 3. **Combined Review + Security (Level 3 only).**
    - **Entry condition:** No known issue is open, tests pass, and Verify is done (for `eng-lead`'s own worker). Whoever knows of an issue sends it to the author first; never leave it for the reviewer.
    - **Fresh session only:** One completely new read-only session — never the author's, never the investigator's — runs `smode` `review` (`code-review` skill) + [`security-review.md`](security-review.md) in **one sequential pass, no sub-agents**, whatever the size. Give it only the repo, PR, `<head-sha>`, ticket/spec, any `screen-diff.mjs` hits (`file:line` + category), and **Levels** above (without your chosen level) to confirm Red Zones vs. false positives and flag missed Red Zones.
-   - **All findings in one message:** After the author fixes them (checking for the same mistake elsewhere) and re-verifies affected criteria, the **same reviewer session** re-checks only those findings and the new code; full review again only after a major rewrite or a new sensitive area.
-   - **Pre-execution & Trunk-only review:** For **Trunk-only review** (secret exposure, agent/Git steering files, unknown parties, sensitive agent docs) and **dependency or build-script changes on PRs no `eng-lead` worker wrote**, Gate 3 runs before anything is checked out or run (including Gate 2). Under Trunk-only review, run from a trunk checkout via `git fetch origin pull/<pr-number>/head`, `git diff origin/<default-branch>...<head-sha>`, and `git show <head-sha>:<path>` without checking out or running PR code.
+   - **All findings in one message:** Send all findings together; follow-up re-checks follow **Targeted re-runs** above (same reviewer session, prior findings and new code only).
+   - **Trunk-only & pre-execution review:** Under **Trunk-only review** (secret exposure, agent/Git steering files, unknown parties, sensitive agent docs), start the reviewer on a trunk checkout and read the PR via `git fetch origin pull/<pr-number>/head`, `git diff origin/<default-branch>...<head-sha>`, and `git show <head-sha>:<path>` without checking out or running `<head-sha>`. For a PR written by `eng-lead`'s own worker, the author still verifies first in its own session and Gate 3 then runs read-only from trunk. For a PR our workers did not write, Gate 3 runs **before** anything is checked out or run (including Gate 2) for Trunk-only review cases and for dependency or build-script changes.
    - A `FAIL` the author can fix, or an `UNSURE` the author can answer with evidence, returns to the author (counts as a fix cycle); it becomes a Red Zone only if the change needs what failed or doubt remains.
 4. **CI (all levels).** Every check on `<head-sha>` passes, including each one trunk's CI config should start for this PR, and trunk CI is not red.
    - **Unreadable rules:** A 403 on branch protection/rulesets on private repos does not block a PR whose configured checks are visible. When the message says it needs a paid plan or public repo, no rules are enforced; any other 403 stays unknown. Neither proves no CI.
@@ -136,12 +136,12 @@ gh pr merge <pr-number> --squash --delete-branch --match-head-commit <head-sha> 
 Then:
 
 1. Fetch, then clean up as **Worktree cleanup** in `SKILL.md` says; the author's worktree and chat stay. Close the Item unless a missing key or its real check is pending.
-2. Reply to the requesting bot with the PR URL and merged SHA; say "merged but off" while the feature is off.
+2. Reply to the requesting bot (a handoff if its thread settled) with the PR URL and merged SHA; say "merged but off" while the feature is off.
 3. For Level 3 (sensitive/non-Red-Zone), comment one line for the owner on the Item: what merged and why it was safe (a report, not a question).
 4. For a user-facing change that is on, hand `brand-marketing` and `growth-support` a short changelog (project, PR, before/after for users, anything worth capturing; put it in step 2's reply for a bot already receiving it; skip absent bots).
 
 ## Asking the Owner
 
-1. Run the other gates first (author Verify, then Combined Review; or Combined Review first for pre-execution / Trunk-only review cases per Gate 3), so the owner approves a commit that already passed. For Trunk-only review cases, wait for owner approval before Verify checks out or runs `<head-sha>`.
+1. Run the other gates first per Gate 2 and Gate 3 (our worker's PR: author Verify then Combined Review; PR our workers did not write: Combined Review first for pre-execution / Trunk-only cases), so the owner approves a checked commit. For a trusted PR our workers did not write in a Trunk-only case, wait for owner approval before Verify runs; never run Verify on a PR failing Gate 1 Trust.
 2. Ask as **Asking the Owner** in `SKILL.md` says, with PR URL, repo, head SHA, exact Red Zone reason and files, gate statuses, combined review verdict with open points and notes for the owner, any missing-key request, real-check and prod-value status for enabling PRs, and options `Approve and merge`, `Request changes`, `Close PR` (or `I will merge it by hand` instead of `Approve and merge` when Gate 1 fails).
-3. Only the owner's own answer counts, verified per `SKILL.md` and `config/comms.md`. It clears the named reason on that exact `<head-sha>` and nothing else (any new commit ends it); run any remaining gates, then merge.
+3. Only the owner's own answer counts, verified per `SKILL.md` and `config/comms.md`. It clears the named reason on that exact `<head-sha>` and nothing else (any new commit, docs included, ends it and needs a new approval); run any remaining gates, then merge.
