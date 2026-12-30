@@ -2,8 +2,8 @@
 
 Run only the sections required by the PR's level, on `<head-sha>`:
 - **Level 1:** Gate 1, Gate 4, Merge.
-- **Level 2:** Gate 1, Gate 2, Gate 4, Merge.
-- **Level 3:** Gate 1, Gate 2 (if runtime changed), Gate 3, Gate 4, Merge (or Asking the Owner if Red Zone / Gate 1 fail).
+- **Level 2:** Gate 1, Gate 2, Lead Check, Gate 4, Merge.
+- **Level 3:** Gate 1, Gate 2 (if runtime changed), Lead Check, Gate 3, Gate 4, Merge (or Asking the Owner if Red Zone / Gate 1 fail).
 
 ## Targeted Re-Runs & Exact-SHA Approvals
 
@@ -26,15 +26,20 @@ Run only the sections required by the PR's level, on `<head-sha>`:
 ## Gate 2: Verify (Level 2, and Level 3 When Runtime Changed)
 
 - **Author in-session:** For our worker's PR, the author runs `smode` `verify` against trunk's `verify.md` (only touched `docs/agents/verify/<feature>.md`; ignore PR edits to `verify.md` except a first setup PR or a rename-PR assertion substitution per [`risk-gate.md`](risk-gate.md)). Verify answers one question: is each business criterion met? It does not judge code quality. (User-visible text and screen checks run in `smode`'s self-check at every level.) Exception: on a **first setup PR**, wait until Gate 3 passes before proving the new `verify.md`.
-- **Lead check & evidence:** The PR description holds the verify evidence (per criterion: status, what was run, what was seen, screenshots). `eng-lead` checks that evidence against the criteria and compares the result with the original request once from the screenshots or running build, returning any gap or defect an end user should not see to the author first (never "non-blocking"). Only `PASS`, or `PASS+NOTES` with no `fail`/`unverified` criterion and real execution evidence, counts.
+- **Evidence:** The PR description holds the verify evidence (per criterion: status, what was run, what was seen, screenshots). Only `PASS`, or `PASS+NOTES` with no `fail`/`unverified` criterion and real execution evidence, counts.
 - **Trusted non-worker PR:** One worker runs `smode` `verify` in a fresh worktree at `<head-sha>` (respecting gate order in [`red-zones.md`](red-zones.md)). **Never run Verify on a PR failing Gate 1 Trust**, even with approval.
 - Skip Verify for Level 1 and non-runtime Level 3 changes.
 
+## Lead Check (Levels 2 and 3)
+
+Runs on every Level 2 and Level 3 PR before Gate 3 review or merge (including non-runtime Level 3 PRs that skip Gate 2). `eng-lead` checks the PR's verify evidence (when Gate 2 ran) against the acceptance criteria and compares the result with the original request once from the PR's screenshots, running build, or diff summary. Return any gap or defect an end user should not see to the author first — never pass it on as "non-blocking".
+
 ## Gate 3: Combined Review + Security (Level 3 Only)
 
-- **Entry condition:** No known issue is open, tests pass, and Gate 2 Verify + lead comparison are done (for our worker's PR). Whoever knows of an issue sends it to the author first; never leave it for the reviewer.
+- **Entry condition:** No known issue is open, tests pass, Gate 2 Verify (when applicable) and **Lead Check** are done (for our worker's PR). Whoever knows of an issue sends it to the author first; never leave it for the reviewer.
 - **Fresh session only:** One new read-only session (never author or investigator) runs `smode` `review` (`code-review` skill) + [`security-review.md`](security-review.md) in **one sequential pass, no sub-agents**, whatever the size. Give it only:
-  - [`security-review.md`](security-review.md), [`red-zones.md`](red-zones.md), and [`merge-policy-lines.md`](merge-policy-lines.md) (only when trunk has `docs/agents/merge-policy.md`) — never `risk-gate.md` or `gate-merge.md`,
+  - [`security-review.md`](security-review.md), [`red-zones.md`](red-zones.md), [`merge-policy-lines.md`](merge-policy-lines.md) (whenever trunk **or the PR** has `docs/agents/merge-policy.md`), and [`risk-gate.md`](risk-gate.md) (**only** on a first setup PR or a rename PR updating `verify.md`) — never `gate-merge.md`,
+  - pasted **Worker Rules** from `SKILL.md` (with absolute `<eng-lead-skill-dir>/references/dev-secrets.md` path for untrusted code or keys),
   - repo, PR, `<head-sha>`, trunk name, ticket/spec, any `screen-diff.mjs` hits (`file:line` + category), and listed Red Zone reasons (without your chosen level).
 - **Trunk-only & pre-execution order:** Follow [`red-zones.md`](red-zones.md).
 - **Findings only:** Reviewer sends all findings in one message (not a list of passing checks); follow-up uses the same session on prior findings and new code only. A `FAIL` the author can fix or an `UNSURE` the author can answer with evidence returns to the author (counts as a fix cycle); it becomes a Red Zone only if the change needs what failed or doubt remains.

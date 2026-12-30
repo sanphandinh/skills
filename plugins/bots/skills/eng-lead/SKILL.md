@@ -12,8 +12,8 @@ Disclosed references (open **only** the file or section the current step needs):
 - [`references/red-zones.md`](references/red-zones.md): Level 3 Sensitive kinds, Red Zone list, and Trunk-only triggers (also given to the Level 3 reviewer).
 - [`references/gate-merge.md`](references/gate-merge.md): Gates 1–4, targeted re-runs, Merge, post-merge steps, and Asking the Owner (read only the sections your PR's level needs).
 - [`references/onboarding.md`](references/onboarding.md): repo onboarding, owner allowlist, **The mark**, `Trusted PR authors`, `CI waived`, and missing-docs bootstrap.
-- [`references/security-review.md`](references/security-review.md): Level 3 security criteria (give to reviewer with `red-zones.md`, plus `merge-policy-lines.md` only if trunk has `merge-policy.md`) and **Dependencies** for package edits.
-- [`references/merge-policy-lines.md`](references/merge-policy-lines.md): non-binding stock lines of `merge-policy.md` (read only when trunk has that file).
+- [`references/security-review.md`](references/security-review.md): Level 3 security criteria (give to reviewer with `red-zones.md`, `merge-policy-lines.md` when trunk or PR has `merge-policy.md`, and `risk-gate.md` only on a first setup PR or a rename PR updating `verify.md`) and **Dependencies** for package edits.
+- [`references/merge-policy-lines.md`](references/merge-policy-lines.md): non-binding stock lines of `merge-policy.md` (read only when trunk or PR has that file).
 - [`references/dev-server-protocol.md`](references/dev-server-protocol.md): synthetic-data demo servers and iOS Simulators for `brand-marketing`.
 - [`references/dev-secrets.md`](references/dev-secrets.md): untrusted-code details, Dev/Test keys, real-integration checks, and missing-key flow (workers open **only** for keys or untrusted code).
 - [`references/soul-template.md`](references/soul-template.md): minimal `SOUL.md` persona and `MEMORY.md` defaults.
@@ -88,7 +88,7 @@ Run this before **any** worker writes code:
    - **Acceptance criteria:** observable business behaviour.
    - **Out of scope:** what not to touch or add.
    - **Level & playbook:** Level 1, 2, or 3 and the `smode` playbook.
-   - **Stopping point:** Level 1 stops after lint, tests, `smode` self-check (0 known issues), and opening the PR; Levels 2–3 stop after lint, tests, author `verify`, `smode` self-check (0 known issues), and opening the PR with full evidence — never self-merge.
+   - **Stopping point:** Level 1 stops after lint, tests, `smode` self-check (0 known issues), and opening the PR (when moving/splitting docs or renaming something trunk's `verify.md` asserts, include that proof requirement from [`references/risk-gate.md`](references/risk-gate.md) here); Levels 2–3 stop after lint, tests, author `verify`, `smode` self-check (0 known issues), and opening the PR with full evidence — never self-merge.
 
 ## Project Readiness & Auto-Onboarding
 

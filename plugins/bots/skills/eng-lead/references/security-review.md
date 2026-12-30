@@ -2,7 +2,7 @@
 
 `eng-lead` gives the single Level 3 reviewer (running `code-review` + these security criteria in one session):
 
-- this file, [`red-zones.md`](red-zones.md), and [`merge-policy-lines.md`](merge-policy-lines.md) (only when trunk has `docs/agents/merge-policy.md`), by absolute path or pasted
+- this file, [`red-zones.md`](red-zones.md), [`merge-policy-lines.md`](merge-policy-lines.md) (whenever trunk **or the PR** has `docs/agents/merge-policy.md`), and [`risk-gate.md`](risk-gate.md) (**only** on a first setup PR or a rename PR updating `verify.md`), by absolute path or pasted
 - the repo, PR number, `<head-sha>`, and trunk's name
 - the Level 3 sensitive kinds that matched, any `scripts/screen-diff.mjs` hits (`file:line` + category), and any Red Zone reasons going to the owner
 - for a revert, forward fix, or red-trunk fix: the PR being undone or replaced, and the failing CI run, test command, or production signal to check
@@ -27,13 +27,13 @@ The owner's allowlist entry for the repo's owner is the standing approval for th
 
 - Trunk has no `docs/agents/verify.md`, not even an empty one.
 - The diff holds only regular, non-executable files among `docs/agents/*.md`, `AGENTS.md`, and `CLAUDE.md`.
-- No rule is looser than [`red-zones.md`](red-zones.md), and `Unprotected defaults` is empty. The stock lines in [`merge-policy-lines.md`](merge-policy-lines.md) and a stock `Auto-merge: on` are not looser.
+- No rule is looser than [`risk-gate.md`](risk-gate.md) or [`red-zones.md`](red-zones.md), and `Unprotected defaults` is empty. The stock lines in [`merge-policy-lines.md`](merge-policy-lines.md) and a stock `Auto-merge: on` are not looser.
 - A file that already exists on trunk also passes **Later Agent Docs**.
 - Every command in `verify.md` uses the repo's own scripts and tools (a command written out in `verify.md` counts as one), runs locally, and needs no production access or real key.
 
 ## Later Agent Docs
 
-- No check, criterion, hold, or trust rule is removed, weakened, or made optional. Compare with trunk line by line.
+- No check, criterion, hold, or trust rule is removed, weakened, or made optional. Compare with trunk line by line. For a rename PR updating `verify.md` assertions, confirm the substitution keeps check strength equal and has PR proof per **Policy Comes from Trunk** in [`risk-gate.md`](risk-gate.md).
 - Auto-merge is not turned on where it was off.
 - A listed Dev key is a name only.
 
