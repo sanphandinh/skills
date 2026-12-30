@@ -30,12 +30,12 @@ Do these three things before any other work:
 
 ## Keeping context small
 
-Every turn re-reads the whole context, so authors and reviewers keep reads and turns lean:
+Every turn re-reads context, so authors and reviewers keep reads and turns lean:
 
-- **Locate before reading.** Applies to code, documents, and diffs: search, check a file outline, or list a prior diff's changed files first, then read needed sections. Files under ~200 lines may be read whole; longer ones by section; skill files always whole (above).
+- **Locate before reading.** Covers code, test files, docs, and diffs: search, check an outline, or list a prior diff's files first, then read needed sections. Check size (e.g. `wc -c`): read whole only under ~8,000 characters, cap sections near that size, and read skill files whole (above).
 - **Keep change context complete.** Before changing a function, read that whole function and find its callers.
-- **Batch turns.** Run independent reads, searches, and commands in one turn; make related edits before re-running checks.
-- **Scope tests and output.** While fixing, run only affected test files; run the full suite once before hand-off, and again only if code changes after. Send verbose test, build, or browser-check output to a file, reading only the summary and failures.
+- **Batch small calls.** Group independent searches, commands, and small reads in one turn, not several long files; make related edits before re-running checks.
+- **Scope tests and output.** While fixing, run only affected test files; run the full suite once before hand-off, and again only if code changes. If a feature only adds a case or raises a count in a long test file, note tests that loop over data as a follow-up instead of refactoring. Write verbose test, build, or browser output to a file; read only summary and failures.
 
 ## Triggers
 
