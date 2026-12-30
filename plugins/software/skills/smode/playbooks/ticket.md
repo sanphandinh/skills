@@ -15,4 +15,4 @@ Build exactly one ticket, on the branch you are given or a new one from trunk, f
 
 Steps 2, 5, 8 and 9 are never skipped, except that step 7 ends early when the caller takes over later steps. Never let your self-check stand in for step 8, force-push a shared branch, deploy, or delete data.
 
-**Reply:** keep it short — outcome, head commit, pull request link, known issues (empty before review), what was not checked, and any decision needed, pointing to the PR for the rest (no separate report file repeating it, no pasted diff). When a work order asks for a result object, give the `build` object of smode's `RESULTS.md`.
+**Reply:** follow the PR-reply rule in `smode` `SKILL.md` (with the full record in the PR body), or give the `build` object of `RESULTS.md` when a work order asks.

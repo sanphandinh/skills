@@ -10,4 +10,4 @@ New or changed behaviour. You own the design, the build and the checks.
 6. Run the `ticket` playbook for the feature. It plans with the `plan-ticket` playbook, builds test-first, self-checks, runs the `verify` playbook in this session, and runs the `review` playbook in a fresh session (unless the caller takes over review).
 7. When the design is contested after review, take it back to the user with the options and your recommendation.
 
-**Reply:** what now works for the user, the decisions and why, the verify and review verdicts with their commit, open decisions, and the pull request link. Tables for design alternatives.
+**Reply:** follow the PR-reply rule in `smode` `SKILL.md` (put what now works, design decisions/alternatives, self-check, and verify/review verdicts in the PR body).

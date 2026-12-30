@@ -9,4 +9,4 @@ Build every ticket of an approved spec on one integration branch, with the paral
 5. Open or ready the pull request with the `pr` skill. Merging is an always-pause act.
 6. Clean up the implementer worktrees.
 
-**Reply:** each ticket's state and handoff, the review and verify verdicts with their commit, what was dropped and why, and the pull request link.
+**Reply:** follow the PR-reply rule in `smode` `SKILL.md` (put each ticket's state and handoff, dropped scope, self-check, and verify/review verdicts in the PR body).

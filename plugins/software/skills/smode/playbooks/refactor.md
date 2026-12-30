@@ -13,4 +13,4 @@ A change to structure that keeps behaviour: rename, extract, inline, deepen a mo
 9. Run the `review` playbook in a fresh session (one fresh read-only sub-agent; if the harness has none, start again from the ticket and the diff and say so). Behaviour stays the same, so verification is the unchanged test suite plus one real run of the affected path.
 10. Open the pull request with the `pr` skill.
 
-**Reply:** what changed in structure and what did not change in behaviour, the tests that prove it (measured), the self-check result and known issues (empty before review), the review verdict, and the pull request link.
+**Reply:** follow the PR-reply rule in `smode` `SKILL.md` (put structural changes, unchanged behaviour, tests, self-check, and review verdict in the PR body).

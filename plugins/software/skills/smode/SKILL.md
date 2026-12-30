@@ -64,6 +64,7 @@ Every playbook that writes code runs this before handing off:
 
 - List the files the branch changes against its base: every changed file is in the plan's files to change or in the deviations, none is on its files not to touch, and nothing violates the spec's constraints or out-of-scope list.
 - For every acceptance criterion, name the test or real run that proves it.
+- Check every new or changed user-visible text and screen where it appears (screenshots or live run) against goal and audience; fix anything an end user should not see before hand-off or review, never passing it on as "non-blocking".
 - Walk the error paths and edges (repeats, order, the second call, cleanup on every exit path).
 - Look for the same mistake elsewhere in the change (especially when fixing a finding).
 
@@ -72,11 +73,12 @@ Report a **Self-check** result and **Known issues**. Known issues must be empty 
 ## Writing the reply
 
 - Start with the opening `Playbook:` line and restatement, then give the playbook's **Reply** section; restate the goal in every final report.
+- **PR-reply rule:** when a playbook opens a pull request, the PR body is the only full record (summary, evidence, self-check, deviations, Merge Danger). Reply with only outcome, head commit, PR link, known issues (empty before review), what was not checked, and any decision needed — point to the PR for the rest, with no duplicate report file and no pasted diff a command can show. (Return the `RESULTS.md` object instead when a work order asks.)
 - You own the result: read the diff or the artifact, including what a skill's sub-agents return, and write your own report.
 - Reply in the language `docs/agents/response-language.md` names; without that file, in the user's language.
 - Every claim carries its evidence or a label: measured, inferred, or guessed.
 - Never hand the user a check you could run yourself.
-- Short sentences. Nothing the playbook's reply asks for is dropped.
+- Short sentences. Nothing the playbook's reply asks for is dropped (or moved to the PR body under the PR-reply rule above).
 - Link only what you produced or read this session.
 
 ## Playbooks

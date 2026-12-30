@@ -1,11 +1,8 @@
 # Merge Gate: Levels, Trunk Policy & Screening
 
-Run this gate before merging any PR. Auto-merge is on by default. `eng-lead` picks **Level 1**, **Level 2**, or **Level 3** before dispatch; post-build diff screening may only **raise** the level, never lower it. When a fact is missing or unclear, take the stricter level.
+Run this gate before merging any PR. Auto-merge is on by default. `eng-lead` picks **Level 1**, **Level 2**, or **Level 3** before dispatch; post-build diff screening may only **raise** the level, never lower it. These are instructions to agents, not technical isolation; when a fact is missing or unclear, take the stricter level.
 
-**Read only what this step needs:**
-- Picking a level, checking trunk policy, or screening a diff: **this file**.
-- Level 3 Sensitive kinds, Red Zone list, or Trunk-only triggers (also given to the Level 3 reviewer): [`red-zones.md`](red-zones.md).
-- Running Gates 1–4, targeted re-runs, Merge, or Asking the Owner: [`gate-merge.md`](gate-merge.md) (read only the sections for your PR's level).
+Read only what your step needs: **this file** for levels/trunk policy/screening; [`red-zones.md`](red-zones.md) for Level 3 Sensitive kinds, Red Zones, and Trunk-only triggers; [`gate-merge.md`](gate-merge.md) for Gates 1–4, Merge, and Owner escalation (only your PR's sections).
 
 | Level | Author session | Fresh reviewer session |
 |---|---|---|
@@ -27,7 +24,7 @@ git -C <repo-path> show origin/<default-branch>:docs/agents/merge-policy.md   # 
   - no `verify.md`: a **first setup PR** (Level 3), the only PR whose own `verify.md` counts, and only after Gate 3 review passes
   - only `AGENTS.md` missing: ordinary agent-docs edit (Level 3), checked with trunk's `verify.md`
   - empty, stub, or broken `verify.md`: no PR can pass Verify, so ask the owner at once to merge the fix by hand
-- **Rename PR breaking trunk's `verify.md` assertions:** When a PR renames a symbol, command, skill, or file that trunk's `verify.md` asserts by old name, the PR updates `verify.md` to the new name without loosening or removing any check. Run every unaffected check from trunk's `verify.md` as-is; for the renamed assertion only, prove the new-name assertion on `<head-sha>` and record the exact old→new substitution in the PR evidence. Verify the edit keeps check strength equal (any loosened or removed check is Red Zone "looser rules").
+- **Rename PR breaking trunk's `verify.md` assertions:** When a PR renames a symbol, command, skill, file, product name, or display name that trunk's `verify.md` asserts by old name, the PR updates `verify.md` to the new name without loosening or removing any check. Run every unaffected check from trunk's `verify.md` as-is; for the renamed assertion only, prove the new-name assertion on `<head-sha>` and record the exact old→new substitution and command output in the PR evidence. At **Level 1** (where Verify is skipped), the **author** runs those checks during build/self-check and `eng-lead` checks that the `verify.md` edit keeps check strength equal before merging; at **Levels 2–3**, the author proves it during in-session Verify. Any loosened or removed check is Red Zone "looser rules".
 - **Test command:** when `package.json` and trunk's `verify.md` differ, `verify.md` wins.
 - **`merge-policy.md` may tighten these levels, never loosen them.** When it exists on trunk, read [`merge-policy-lines.md`](merge-policy-lines.md): every restriction binds except the stock lines quoted there. What a restriction catches goes to Level 3 (Red Zone: ask the owner).
 
@@ -61,14 +58,14 @@ Renames, copy/docs, minor CSS, routine non-sensitive config, test additions/fixe
 
 Contained feature changes with acceptance criteria that change UI or a user-facing flow, **≤400 changed lines of code**, and touch nothing in Level 3.
 
-- **Flow:** Author (build, lint, tests, **verify** in-session including user-visible text/screen check, self-check, PR) → `eng-lead` checks verify evidence & compares result once against original request (fixes gaps/defects before merge) → Gate 1 + Gate 4 → Merge. No reviewer session. (Trusted non-worker PR: 1 worker runs Verify; PRs failing Trust never run.)
+- **Flow:** Author (build, lint, tests, **verify** in-session, self-check, PR) → `eng-lead` checks verify evidence & compares result once against original request → Gate 1 + Gate 4 → Merge. No reviewer session. (Trusted non-worker PR: 1 worker runs Verify; PRs failing Trust never run.)
 
 ### Level 3: Complex or Sensitive (2 sessions: author + 1 fresh reviewer)
 
 Any PR that is:
-- **Complex:** architecture changes, **>400 changed lines of code** (per `scripts/screen-diff.mjs`), or new integrations.
+- **Complex:** architecture changes, **>400 changed lines of code** (per `scripts/screen-diff.mjs`; touching multiple modules alone is not a trigger), or new integrations.
 - **Screen hit or error:** any hit from `scripts/screen-diff.mjs` (exit 1) or script error (exit 2). The reviewer confirms each hit as a real Red Zone or false positive.
 - **Sensitive or Red Zone:** see [`red-zones.md`](red-zones.md) for the exact Sensitive kinds, Red Zone list, and Trunk-only triggers.
 
-- **Flow (our worker's PR):** Author (plan, build, lint, tests, **verify** in-session if runtime changed + user-visible check, self-check with 0 known issues, PR) → `eng-lead` checks verify evidence, compares result once against original request (fixes defects first), confirms entry condition → **1 fresh combined Review + Security session** ([`security-review.md`](security-review.md) + [`red-zones.md`](red-zones.md), sequential pass, no sub-agents) → Gate 1 + Gate 4 → Merge (or Ask the Owner if Red Zone).
+- **Flow (our worker's PR):** Author (plan, build, lint, tests, **verify** if runtime changed, self-check, PR) → `eng-lead` Lead check → **1 fresh combined Review + Security session** ([`security-review.md`](security-review.md) + [`red-zones.md`](red-zones.md), sequential, no sub-agents) → Gate 1 + Gate 4 → Merge (or Ask the Owner if Red Zone).
 - **Non-worker PRs:** See Gate 2 & Gate 3 in [`gate-merge.md`](gate-merge.md). PRs failing Gate 1 Trust are **never run**, even with approval.
