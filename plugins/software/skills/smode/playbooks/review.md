@@ -8,4 +8,4 @@ An independent review of one change at one exact commit, on two separate axes: S
 4. Give each finding a `severity` (`blocking` or `note`) and a `kind` (`design`, `code`, `test`, `scope` or `pr_body` — `pr_body` only when the mistake is in the pull request title or body and no code needs to change). You own the severity. Minor `note` findings never block, and a `pr_body`-only finding requires updating only the PR title/body without resetting passed code checks or re-running the full workflow.
 5. Check `git status`: still clean.
 
-**Reply:** `pass` when no finding is blocking, else `fail`; the commit you reviewed; the Standards and Spec reports under their own headings; the binding constraints and whether each held. When a work order asks for a result object, give the `review` object of smode's `RESULTS.md`.
+**Reply:** `pass` when no finding is blocking, else `fail`; the commit you reviewed; findings under Standards and Spec headings (list findings, not everything that passed), any broken binding constraint, and what was not checked. When a work order asks for a result object, give the `review` object of smode's `RESULTS.md`.

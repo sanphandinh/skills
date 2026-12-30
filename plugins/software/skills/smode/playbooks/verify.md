@@ -10,7 +10,7 @@ Prove that a feature change meets the originating spec's acceptance criteria on 
    - `fail`: you ran it and saw it break;
    - `unverified`: something outside the change stopped you from observing it (a device or simulator that hangs, files a fresh checkout lacks, an expired account, automation that cannot reach a control), with what stopped you.
 
-   Green tests and a clean build are supporting evidence, never the verdict. A criterion is `fail` only on observed behaviour.
+   Check every new or changed user-visible text and screen in the place it appears (screenshots or live run) against the goal and audience; anything you would not want an end user to see is a `fail`, never a note — fix it before review. Green tests and a clean build are supporting evidence, never the verdict. A criterion is `fail` only on observed behaviour.
 5. With no `docs/agents/verify.md`, run the tests and the typecheck, read the change, and say in the notes that nothing drove the real product.
 6. Check `git status`: still clean.
 
