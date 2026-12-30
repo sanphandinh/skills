@@ -1,6 +1,6 @@
 # Self-Check
 
-Run this on the finished file before any draft leaves you, on a **dedicated verify worker** (`lightweight` capability tier, read from `config/models.md`) — never inside Home chat. Run automated coordinate / red-frame safe-area and audio scripts first, then inspect raw frames/images in small batches (**≤6 images per turn**). Mark each line pass, fail, or not applicable, with one line of evidence, such as a frame time or a source. Fix every fail and check the whole list again; send only a draft with no fail left.
+Run this on the finished file before any draft leaves you: in-chat for a one-film job in its own chat (the sender is the second pair of eyes), otherwise on a **dedicated verify worker** (`lightweight` from `config/models.md`) — never in Home chat. Run automated coordinate / red-frame safe-area and audio scripts first, then inspect raw frames/images in small batches (**≤6 images per turn**). Mark each line pass, fail, or not applicable, with one line of evidence, such as a frame time or a source. Fix every fail and check the whole list again; send only a draft with no fail left.
 
 **Every draft**
 

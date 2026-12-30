@@ -28,13 +28,14 @@ Do these three things before any other work:
 
 "The `tdd` skill" means: locate a folder named `tdd` holding a `SKILL.md` whose `name` is `tdd`, read the whole file, and follow it (reading the file also runs user-invoked skills a harness command refuses to start). Resolve any skill — including one named by another skill — in the order your harness doc lists under **Finding skills**, never by assuming one install layout. When no copy is found, say so, name the plugin from `skills-index.md`, and stop that step.
 
-## Reading code and output
+## Keeping context small
 
-Everything read stays in context on every later turn, so keep reads targeted:
+Every turn re-reads the whole context, so authors and reviewers keep reads and turns lean:
 
-- **Locate before reading.** Search the code, check a file outline, or inspect the last similar change's diff first, then read needed sections. Files under ~200 lines may be read whole; read longer files by section; skill files are always read whole (above).
+- **Locate before reading.** Applies to code, documents, and diffs: search, check a file outline, or list a prior diff's changed files first, then read needed sections. Files under ~200 lines may be read whole; longer ones by section; skill files always whole (above).
 - **Keep change context complete.** Before changing a function, read that whole function and find its callers.
-- **Send long output to a file.** Write verbose test, build, or browser-check output to a file, then read only the summary and failures.
+- **Batch turns.** Run independent reads, searches, and commands in one turn; make related edits before re-running checks.
+- **Scope tests and output.** While fixing, run only affected test files; run the full suite once before hand-off, and again only if code changes after. Send verbose test, build, or browser-check output to a file, reading only the summary and failures.
 
 ## Triggers
 

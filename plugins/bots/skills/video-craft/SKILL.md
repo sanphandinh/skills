@@ -34,7 +34,7 @@ Disclosed references, read when the step needs them:
 | **HTML/SVG + headless Chrome + ffmpeg** | Slow, even steps; exact diagrams and tables; a quick fix to one scene of a video built this way | Stories, above all for older viewers: flat drawings carry less feeling |
 | **Real recording** | The product's actions, and first-person shots | |
 
-Text in the viewer's language, people's names, and everything the product shows come from real captures or the assembly tool, never from an AI picture or video.
+Text in the viewer's language, people's names, and everything the product shows come from real captures or the assembly tool, never from an AI picture or video. Any film showing an AI person or scene must carry a readable on-screen label in the viewer's language saying so; a generator's own watermark does not count.
 
 ## Where it fits in the order of work
 
@@ -45,4 +45,4 @@ The steps are those of `video-standard.md`; this is what to add at each.
 3. **Stills:** for AI people, make the identity card first, then each scene's start frame from it. For product UI highlights, capture every target element's `getBoundingClientRect()` at screenshot time and compute every red box mathematically from `(rect, crop, scale)` with 6–10 px clearance, zero text clipping, zero neighbor overlap, and pointer tips at the bottom-right corner of buttons. Put all stills on one overview sheet with the safe area drawn on it (in a 1080×1920 frame, x 120 to 840 and y 288 to 1108), AND open every individual still at full resolution (in small batches, ≤6 images per turn) to log one line per red box (which element it encloses, no clipped text) before sending.
 4. **Voices:** make the numbered samples. After the owner chooses, make the full voice, run the sound checks in `google-vids.md`, and time every sentence; those times fix the cuts.
 5. **Motion and sound:** make people and mood in Flow, one action per clip; assemble everything else in Remotion or the local build. Export captions as an `.srt` file too.
-6. **Self-check:** run on a dedicated verify worker (`lightweight` capability tier, read from `config/models.md`): run coordinate/safe-area and audio scripts first, then make a contact sheet from the exported MP4 itself and inspect raw frames in small batches (≤6 images per turn) at phone size. In the draft, also name any AI watermark, that music and effects are unheard, and which AI label the owner must switch on.
+6. **Self-check:** for a one-film job in its own chat, render and self-check there (no separate render or verify worker; the sender is the second pair of eyes); otherwise run self-check on a verify worker (`lightweight` tier from `config/models.md`). Run coordinate/safe-area and audio scripts first, then make a contact sheet from the exported MP4 and inspect raw frames in small batches (≤6 images per turn) at phone size. In the draft, also name any AI watermark, that music and effects are unheard, and which AI label the owner must switch on.
