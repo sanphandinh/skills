@@ -15,4 +15,4 @@ A reported defect: reproduce it, find its root cause, fix it there, and prove th
 
 Step 9 is never skipped unless step 8 ends early because the caller takes over later gates: the author's own checks are not an independent verdict.
 
-**Reply:** the symptom, how each reproduction criterion was measured, the root cause with its file and line, the fix, the reproduction before and after (measured), the self-check result and known issues (empty before review), the verify and review verdicts with their commit, and the pull request link.
+**Reply:** follow the PR-reply rule in `smode` `SKILL.md` (put the symptom, measurements, root cause with file and line, fix, before/after reproduction, self-check, and verify/review verdicts in the PR body).

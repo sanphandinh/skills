@@ -66,9 +66,10 @@ Rely on Orca's injected bot instructions for memory, cross-bot messaging, Orca I
   orca orchestration reply --id <msg_id> --body-file <file>
   ```
   Answer only what was asked; never send acknowledgements or thanks.
+- **Filtered queries only:** Query only the specific item, repo, or worktree you need (`orca bot item show <n>`, filtered `--status`/`--bot`, or `--json` filtered to one row/field). Do not print whole item, repo, or worktree listings or full `--help` text to find one row or flag.
 - **Passive status (never wakes):**
   - Comment on your own Item: `orca bot item comment <n> --text '...'` (add `--file <path>` for attachments).
-  - Read another bot's status without waking it: `orca bot item show <n>` or `orca bot item list --bot <name> --all`.
+  - Read another bot's status without waking it: `orca bot item show <n>` or `orca bot item list --bot <name> --status in-progress|waiting|needs-you`.
   - `--type status --item <n>` records passively on Item `n` without waking the recipient.
 - **Items & waiting:**
   - Create: `orca bot item add --title '...' --done-means '...'`

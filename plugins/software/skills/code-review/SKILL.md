@@ -80,9 +80,9 @@ If the spec is missing, skip the Spec axis and note "no spec available" in the f
 
 ### 5. Aggregate
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. List findings only (or `No findings.` when clean) — do not list everything that passed. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
-End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+End with a one-line summary: total findings per axis, the worst issue _within each axis_ (if any), and what was not checked. Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
 ## Why two axes
 
