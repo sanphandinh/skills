@@ -25,7 +25,7 @@ A **seam** is the public boundary you test at: the interface where you observe b
 
 Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
 
-**Non-interactive mode (orchestrator / bot):** when no live user is present, settle the seams from the codebase and spec, record the chosen seams and explicit assumptions in a brief plan before writing any test, and proceed rather than waiting for user input or guessing silently.
+**Non-interactive mode (orchestrator / bot):** when no live user is present, settle reversible technical seams from the codebase and spec and note them in a brief plan before writing any test; if a requirement is unclear in a way that would change behaviour, stop and return the question to the caller instead of recording an assumption and carrying on.
 
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), use the `codebase-design` skill for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 

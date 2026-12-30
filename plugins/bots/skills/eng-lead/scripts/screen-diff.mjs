@@ -2,7 +2,7 @@
 // Deterministic zero-token content screen and code-line counter for PR diffs.
 // Prints only "<file>:<line> <category> (<+|->)" on hits, or "screen-diff: clean (<n> files, <m> changed lines, <c> code lines)" on clean.
 // Never prints matched secret values or line text.
-// Exit codes: 0 = clean (or --code-lines success), 1 = hits found (escalate to Tier 3), 2 = error (treat as stricter tier).
+// Exit codes: 0 = clean (or --code-lines success), 1 = hits found (escalate to Level 3), 2 = error (treat as stricter level).
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";

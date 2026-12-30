@@ -36,7 +36,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
-7. Once all tickets are complete, use the `code-review` skill on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**.
+7. Once all tickets are complete, verify the integration branch against the spec before review. When the caller takes over **review** and the pull request/merge, stop at the step the caller names and report. Otherwise run one `code-review` pass for the whole spec in a fresh session (one fresh read-only sub-agent; if the harness has none, start again from the spec and the diff and say so), fix all findings in one implementer subagent, and re-verify affected criteria.
 
 8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 
