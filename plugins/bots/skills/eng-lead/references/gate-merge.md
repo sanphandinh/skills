@@ -32,7 +32,10 @@ Run only the sections required by the PR's level, on `<head-sha>`:
 
 ## Lead Check (Levels 2 and 3)
 
-Runs on every Level 2 and Level 3 PR before Gate 3 review or merge (including non-runtime Level 3 PRs that skip Gate 2). `eng-lead` checks the PR's verify evidence (when Gate 2 ran) against the acceptance criteria and compares the result with the original request once from the PR's screenshots, running build, or diff summary. Return any gap or defect an end user should not see to the author first — never pass it on as "non-blocking".
+Runs on every Level 2 and Level 3 PR (including non-runtime Level 3 PRs that skip Gate 2):
+- **Request comparison (before Gate 3 review or merge):** `eng-lead` compares the result with the original request once from the PR's screenshots, running build, or diff summary (for a PR failing Gate 1 Trust, from its diff and description only — never from a running build).
+- **Verify evidence check (once Gate 2 Verify finishes, and before merge):** `eng-lead` checks the PR's verify evidence against the acceptance criteria. On a normal Level 2 or Level 3 PR, this runs with the request comparison before merge/Gate 3; when Verify runs after Gate 3 (first setup PR, or trusted non-worker PR in a Trunk-only or pre-execution case), this runs once Verify finishes and before merge.
+- Return any gap or defect an end user should not see to the author first — never pass it on as "non-blocking".
 
 ## Gate 3: Combined Review + Security (Level 3 Only)
 
